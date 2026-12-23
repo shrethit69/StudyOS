@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — Visual fixes and first release
+- Visible moving CSS ambient glow for all wallpapers; independently optional, respects motion Off/reduced motion.
+- Distinct opaque solid, adjustable tinted glass and stronger outlined cards; live preview and clock reflect surface selection.
+- No new data format, external runtime dependency, paid service or major feature.
+- Verification now checks actual computed surface differences and changing animated transforms, not only stored settings. Source archive and code map for recovery and future edits. Physical-device acceptance pending.
+
 ## 0.9.0 — Appearance and visual customization
 - Dedicated Customize sidebar page, live preview, eight presets, custom background/panel/accent colors, CSS gradient wallpapers, optional compressed personal images.
 - Glass, outline and solid panels, adjustable transparency, radius, native fonts, density, sidebar position/width and clock design/size.

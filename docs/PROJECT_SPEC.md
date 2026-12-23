@@ -88,3 +88,10 @@ Local storage and sync are designed together from the start. Phase 2 uses record
 - Sidebar position/width; three clock styles and size presets; dashboard widget visibility/order and width/height presets.
 - Motion intensity and independent opt-in heavy glass/3D hover, wallpaper movement and synthesized interface sounds. Respect reduced-motion preferences; keep PDF and Office page content unaffected.
 - Store appearance, subject styles and compressed image assets in local IndexedDB with validated full backup/restore, offline support and cascade cleanup. Keep existing study data unchanged.
+
+
+## 1.0.0 — First release and acceptance
+- Make animated wallpaper visible with one optional moving CSS glow; maintain existing independent switches, motion Off and reduced-motion behavior.
+- Distinguish solid, glass and outlined cards visibly in real views and preview. Heavy blur optional; preserve document content.
+- Retain IndexedDB and backup schema; no destructive migration. Bundle a source-only recovery ZIP and maintain the code map. Workspace snapshots separately contain user data.
+- Automated browser and model regressions required before publication; physical laptop and tablet tests determine final acceptance. Automatic background cloud sync is not included.

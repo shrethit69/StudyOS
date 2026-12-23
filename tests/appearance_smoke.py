@@ -17,7 +17,7 @@ try:
         ctx=browser.new_context(viewport={"width":1440,"height":900},accept_downloads=True)
         page=ctx.new_page();page.set_default_timeout(15000);expect.set_options(timeout=15000);errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)));page.goto(URL)
-        expect(page.locator(".brand-version")).to_have_text("v0.9.0")
+        expect(page.locator(".brand-version")).to_have_text("v1.0.0")
         def add(btn,name):
             page.get_by_role("button",name=btn,exact=True).click();page.locator("#dialog-input").fill(name);page.locator("#dialog-submit").click()
         add("New subject","Engineering");page.locator("#app").get_by_role("link",name="Engineering",exact=True).click()
@@ -35,7 +35,18 @@ try:
             expect(page.locator("html")).to_have_attribute("data-theme",theme)
         look("accent").evaluate("(el)=>{el.value='#ca72ff';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}");saved()
         assert page.evaluate("document.documentElement.style.getPropertyValue('--accent-fill')")=="#ca72ff"
-        look("panelStyle").select_option("glass");saved();look("opacity").fill("78");saved();look("radius").fill("24");saved()
+        # Compare actual rendered surface styles, not just saved selections.
+        def surface():
+            page.wait_for_timeout(350)
+            return page.locator(".appearance-section").first.evaluate("e=>{const s=getComputedStyle(e);return [s.backgroundColor,s.backgroundImage,s.borderColor,s.boxShadow]}")
+        look("panelStyle").select_option("solid");saved();solid=surface()
+        look("panelStyle").select_option("outline");saved();outline=surface()
+        look("panelStyle").select_option("glass");saved();look("opacity").fill("78");saved();glass=surface()
+        assert len({tuple(solid),tuple(outline),tuple(glass)})==3,(solid,outline,glass)
+        assert outline[2]!=solid[2] and outline[3]=="none",outline
+        assert "linear-gradient" in glass[1],glass
+        look("opacity").fill("100");saved();assert surface()[0]!=glass[0]
+        look("opacity").fill("78");saved();look("radius").fill("24");saved()
         expect(look("radius")).to_have_value("24")
         look("font").select_option("rounded");saved();look("fontSize").fill("16");saved();look("density").select_option("compact");saved()
         look("sidebarSide").select_option("right");saved();look("sidebarWidth").fill("280");saved()
@@ -44,13 +55,20 @@ try:
         look("clock").select_option("analog");saved();look("clockSize").select_option("large");saved()
         look("background").select_option("neon");saved()
         look("heavyEffects").check();saved();look("animatedWallpaper").check();saved()
-        assert page.evaluate("getComputedStyle(document.body,'::before').animationName")=="ambient-drift"
+        assert page.evaluate("getComputedStyle(document.body,'::after').animationName")=="ambient-drift"
+        # Motion now visibly travels across the screen even over a solid color.
+        look("background").select_option("solid");saved()
+        a=page.evaluate("getComputedStyle(document.body,'::after').transform")
+        page.wait_for_timeout(2200)
+        b=page.evaluate("getComputedStyle(document.body,'::after').transform")
+        assert a!=b,(a,b)
+        look("background").select_option("neon");saved()
         assert page.evaluate("getComputedStyle(document.querySelector('.appearance-section')).backdropFilter")!="none"
         look("motion").select_option("off");saved()
-        assert page.evaluate("getComputedStyle(document.body,'::before').animationName")=="none"
+        assert page.evaluate("getComputedStyle(document.body,'::after').animationName")=="none"
         look("motion").select_option("lively");saved()
         page.emulate_media(reduced_motion="reduce")
-        assert page.evaluate("getComputedStyle(document.body,'::before').animationName")=="none"
+        assert page.evaluate("getComputedStyle(document.body,'::after').animationName")=="none"
         page.emulate_media(reduced_motion="no-preference")
         look("sounds").check();saved();page.locator("#sound-preview").click();look("sounds").uncheck();saved()
         print("PASS: all themes, live accent, transparency, density, font, radius, right sidebar and clock; heavy/animated/motion controls, reduced motion and sound toggle.")

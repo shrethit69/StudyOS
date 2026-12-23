@@ -1,4 +1,4 @@
-# StudyOS 0.9.0 — Appearance and visual customization
+# StudyOS 1.0.0 — First release
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,13 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 1.0.0
+- The optional animated wallpaper now moves a visible CSS glow across any wallpaper, including plain colors and personal images. Subtle motion uses a 12-second sweep; lively uses 8 seconds. No external animation libraries or asset downloads.
+- **Solid** surfaces are opaque, **Glass** surfaces have adjustable transparency, a tinted highlight and optional heavy blur, and **Outlined** surfaces use a strong accent border and lighter fill. The live preview shows these same styles.
+- Heavy effects, background animation and sounds remain opt-in. Motion Off and device reduced-motion settings stop the animation. PDF and Office document pages retain their original appearance.
+- This release retains the same IndexedDB and snapshot format as 0.9.0. No data migration or reset is needed. Export a workspace snapshot before updating, and use the same browser profile and website address. Full physical-device acceptance testing remains pending.
+- The source archive contains program files, tests and documentation, not your study materials. Export a separate workspace backup for subjects, PDFs, notes, answers and preferences.
 
 ## New in 0.9.0
 - Open **Customize** in the sidebar for live appearance controls: eight built-in palettes, custom colors, solid or gradient backgrounds, glass/solid/outline panels, transparency, corner radius, system fonts and density.
@@ -127,6 +134,12 @@ No hosting account has been created or connected in this version. The first visi
 | app.js | Navigation, records, subject/chapter/task actions, global tools and offline startup |
 | components/sidebar.js | Tabs Bar / subject tree |
 | components/dashboard.js | Dashboard, clock, activity, tasks |
+| components/planning-widgets.js, storage/planning-model.js | Syllabus, revisions, exams, activity and recent materials |
+| components/appearance-hub.js | Customize page markup and event handlers |
+| components/appearance-runtime.js | Apply theme, local photo compression and optional sounds |
+| storage/appearance-model.js | Presets, defaults, color contrast and validated settings |
+| styles/appearance.css | Theme chrome, wallpapers, glass/outline surfaces, motion and responsive controls |
+| components/pdf-ink.js, components/pdf-render-queue.js | Drawing geometry and two-job rendering budget |
 | components/chapters.js | Subject chapter hub and archive |
 | components/workspace.js | Chapter workspace, selection and expand/restore |
 | components/office-reader.js | Local DOCX, PPTX and TXT read-only parsing |
@@ -150,7 +163,7 @@ No hosting account has been created or connected in this version. The first visi
 | manifest.webmanifest, service-worker.js, offline-assets.js | Installable offline app shell |
 | styles/main.css, styles/workspace.css, styles/tools.css, styles/phase4.css | Interface styling |
 | start.py, start-studyos.bat | Windows local server |
-| vendor/pdfjs, vendor/katex | Locally bundled third-party engines and licences — don't edit |
+| vendor/pdfjs, vendor/katex, vendor/fflate | Locally bundled third-party engines and licences — don't edit |
 | tests/ | Developer tests |
 | docs/PROJECT_SPEC.md | Requirements and coding rules |
 
@@ -158,4 +171,12 @@ Search numbered section markers with Ctrl+F or Ctrl+Shift+F. No Python libraries
 
 ## 9. Verification and remaining work
 
-Run the maths and binary-backup tests with `node tests/math_test.mjs` and `node tests/backup_test.mjs`. Backup folder test: `node tests/backup_folder_test.mjs`. Browser tests: `tests/smoke.py`, `tests/workspace_smoke.py`, `tests/phase4_smoke.py`, `tests/global_tools_smoke.py`. The Phase 4 test uses a mocked YouTube response; actual video playback depends on YouTube. Actual Android file sharing and real cloud-folder upload require your devices/account. Rich/handwritten inline notes, broader PDF annotation editing, continuous background sync and final polishing remain future work.
+Run each `tests/*_test.mjs` with Node.js (current version with ES module support). Browser tests use Python, Playwright, Chromium, PyMuPDF, Pillow, python-docx and python-pptx. Run each `tests/*smoke.py` separately; optionally set CHROMIUM_PATH to a local Chromium executable. No test dependencies are necessary to use the app.
+
+The 1.0.0 verification includes theme/surface changes, actual animated glow transforms, reduced motion, image compression, dashboard layout, persisted notes and document display, backup roundtrip, offline reopening and the existing workspace/tool/planning suites. Tests simulate multiple browser profiles and tablet viewport sizes, not actual Android hardware. YouTube availability, Google Drive/Android sharing behavior, audio playback and real device performance require user acceptance testing. Automatic cloud synchronization, Office editing and advanced Office layout fidelity remain outside this release.
+
+### Safe upgrades and code modifications
+- Keep the source ZIP and a separate recent workspace export. A source ZIP cannot restore your personal study data.
+- For hosted use, keep the website address unchanged; don't clear browser site storage. Refresh after GitHub Pages deployment, then check the version beside StudyOS.
+- Before editing a module, locate it in the table above and read the numbered section comments. Save an untouched version first; make small, testable changes and update the service-worker version when deploying a new release.
+- If a new build fails, use the previous release source from Git history and keep a copy of the current workspace export. Never erase locally stored data as a first troubleshooting step.
