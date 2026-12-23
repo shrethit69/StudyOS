@@ -1,0 +1,35 @@
+/* ===== PHASE4 CSS 01. GLOBAL TOOLS AND VIDEO PANES — START ===== */
+#global-tools-tab{width:100%;text-align:left;font:inherit;border:0;cursor:pointer;background:transparent;color:var(--muted)}
+#global-tools-tab:hover{background:#263246;color:var(--text)}
+.global-tools-dialog{width:min(820px,94vw);max-width:94vw;height:min(780px,90dvh);max-height:94dvh;padding:18px;background:#171f2b;color:var(--text);border:1px solid #4b5b72;border-radius:16px;box-shadow:0 15px 70px #0009;overflow:hidden}
+.global-tools-dialog[open]{display:flex;flex-direction:column;gap:12px}
+.global-tools-dialog::backdrop{background:#04081099;backdrop-filter:blur(2px)}
+.global-tool-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.global-tool-heading h2{margin:0 0 3px}
+.global-tool-scope{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
+.global-tool-scope select{flex:1;min-width:0;background:#222e41;color:var(--text);padding:8px;border-radius:8px;border:1px solid #42536c}
+.global-tools-dialog .tool-panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px;overflow:hidden}
+.global-tools-dialog #tool-library-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.global-tools-dialog .tool-library-card{padding:14px}
+.global-tools-dialog.tool-dialog-expanded{width:96vw;max-width:96vw;height:95dvh;max-height:95dvh}
+.global-tools-dialog.tool-dialog-expanded .graph-canvas{height:45vh}
+.global-tools-dialog .sketch-canvas{max-width:850px;align-self:center}
+.video-pane-body{min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px;overflow:auto}
+.video-frame{width:100%;min-height:0;flex:1;background:#080d15;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.video-frame:empty::before{content:"YouTube video";color:#9aa9bd;font-weight:650}
+.video-frame iframe{width:100%;height:100%;border:0}
+.video-pane-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.video-status{text-align:center}
+/* ===== PHASE4 CSS 01. GLOBAL TOOLS AND VIDEO PANES — END ===== */
+/* ===== PHASE4 CSS 02. STORAGE & SYNC SCREEN — START ===== */
+.storage-page{max-width:1040px;margin:auto;display:grid;gap:18px}
+.storage-page .panel{padding:18px;display:grid;gap:12px}
+.storage-page h1,.storage-page h2{margin:0}
+.storage-page .storage-actions{display:flex;gap:10px;flex-wrap:wrap}
+.storage-page progress{width:100%;height:12px;accent-color:#86a9ff}
+.storage-page .storage-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.storage-stat{background:#202c3c;padding:12px;border:1px solid #3c4c64;border-radius:10px}
+.storage-stat strong{display:block;font-size:1.25rem;color:#c0d3ff}
+.storage-page input[type=text]{width:100%;max-width:100%}
+/* ===== PHASE4 CSS 02. STORAGE & SYNC SCREEN — END ===== */
+@media(max-width:650px){.global-tools-dialog{padding:10px}.global-tools-dialog #tool-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

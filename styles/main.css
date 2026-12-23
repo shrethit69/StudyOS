@@ -1,0 +1,226 @@
+/* ===== CSS 01. THEME VARIABLES — START ===== */
+/* Change the colors and spacing here to customize the entire application. */
+:root {
+  color-scheme:dark;
+  --background:#11151c;
+  --sidebar:#151a23;
+  --panel:#202632;
+  --panel-hover:#283140;
+  --line:#303a4a;
+  --text:#edf1f7;
+  --muted:#a0aec0;
+  --accent:#91afff;
+  --accent-dark:#263957;
+  --success:#79cfaa;
+  --danger:#ff9494;
+  --radius:16px;
+  --sidebar-width:224px;
+  --max-page-width:1350px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  background:var(--background);
+  color:var(--text);
+}
+/* ===== CSS 01. THEME VARIABLES — END ===== */
+
+/* ===== CSS 02. BASE ELEMENTS & INDICATORS — START ===== */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(1.7rem,3vw,2.15rem);line-height:1.16;letter-spacing:-.025em}
+h2{font-size:1.1rem;line-height:1.2;letter-spacing:-.01em}
+h3{font-size:1rem;line-height:1.3}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.eyebrow{font-size:.7rem;letter-spacing:.13em;color:var(--accent);font-weight:700;margin-bottom:8px}
+.status-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:100%;background:var(--success)}
+.button,.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:1px solid transparent;border-radius:9px;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+.button{padding:9px 14px;min-height:38px}
+.button.primary{background:var(--accent);color:#111a2d}
+.button.primary:hover{background:#b1c7ff}
+.button.secondary{border-color:#455269;background:#26303e;color:var(--text)}
+.button.secondary:hover{background:#344155}
+.button.danger{background:#a73b49;color:white}
+.button.danger:hover{background:#c14d5b}
+.icon-button{background:transparent;color:var(--muted);padding:7px;width:34px;height:34px;border-color:transparent}
+.icon-button:hover{background:#394459;color:white}
+.icon-actions{display:flex;gap:1px;align-items:center}
+input:not([type=checkbox]),textarea{background:#171d27;border:1px solid #40506a;color:var(--text);border-radius:9px;padding:10px 12px;min-width:0;width:100%}
+input::placeholder,textarea::placeholder{color:#8193ac}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;flex:none}
+.check-row{display:flex;gap:9px;align-items:center;cursor:pointer;min-width:0}
+.check-row span{overflow-wrap:anywhere}
+.check-row.done span{text-decoration:line-through;color:var(--muted)}
+/* ===== CSS 02. BASE ELEMENTS & INDICATORS — END ===== */
+
+/* ===== CSS 03. NAVIGATION AND PAGE SHELL — START ===== */
+.app-shell{min-height:100vh;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--sidebar);border-right:1px solid var(--line);padding:26px 17px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:1.35rem;letter-spacing:-.04em;padding:0 8px 26px}
+.brand-mark{height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#c0d0ff,#7998f4);color:#142240;font-size:1.35rem;display:grid;place-items:center;font-weight:800;box-shadow:0 5px 15px #91afff17}
+.brand-accent{color:var(--accent)}
+.sidebar nav{display:grid;gap:6px}
+.nav-link{display:flex;align-items:center;gap:12px;color:var(--muted);padding:12px;border-radius:10px;font-weight:550}
+.nav-link>span{font-size:20px;line-height:1;color:var(--accent)}
+.nav-link:hover,.nav-link.active{color:var(--text);background:#263247}
+.side-bottom{margin-top:auto;display:flex;align-items:center;gap:9px;padding:14px 8px;font-size:.8rem;color:var(--muted)}
+main{width:100%;max-width:var(--max-page-width);padding:34px clamp(20px,4vw,52px) 40px;outline:none;min-width:0;margin:0 auto}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.page-heading p{margin-top:8px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 14px}
+.section-heading.compact{margin:0 0 16px}
+.section-heading p{margin-top:3px}
+.breadcrumb{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.9rem;margin-bottom:19px;width:fit-content}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+/* ===== CSS 03. NAVIGATION AND PAGE SHELL — END ===== */
+
+/* ===== CSS 04. DASHBOARD WIDGETS & SUBJECT CARDS — START ===== */
+.panel,.subject-card,.chapter-card,.empty-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+.clock-panel{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:154px;padding:27px 32px;border:1px solid #3b537d;border-radius:var(--radius);background:linear-gradient(110deg,#212d47,#263b5b 65%,#20344f)}
+.clock-date{color:#c4d5f5;font-weight:550;margin-bottom:4px}
+.live-clock{font-size:clamp(2.35rem,5vw,3.8rem);font-weight:320;letter-spacing:-.055em;line-height:1.05;font-variant-numeric:tabular-nums;color:#eaf0ff;position:relative;z-index:1}
+.clock-art{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:159px;height:159px;display:grid;place-items:center;pointer-events:none}
+.clock-art i{position:absolute;inset:0;border:1px solid #9cbfff36;border-radius:50%}
+.clock-art i:nth-child(2){inset:14px}
+.clock-art i:nth-child(3){inset:28px}
+.clock-art i:nth-child(4){inset:42px}
+.clock-art b{font-size:36px;font-weight:300;color:#afc4f0}
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.subject-card{display:flex;flex-direction:column;gap:5px;min-height:183px;transition:background .15s,border-color .15s}
+.subject-card:hover{background:#252d3a;border-color:#43536e}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:11px}
+.subject-symbol{background:color-mix(in srgb,var(--subject-color) 15%,transparent);color:var(--subject-color);border-radius:12px;display:grid;place-items:center;width:46px;height:46px;flex:none}
+.subject-title{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere;line-height:1.3}
+.subject-title:hover{color:var(--accent)}
+.subject-open{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;margin-top:auto;color:var(--accent);font-weight:550;font-size:.87rem}
+.widget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.resume-panel{grid-column:1/-1;display:flex;align-items:center;gap:15px}
+.resume-icon,.chapter-icon,.empty-icon{display:grid;place-items:center;background:var(--accent-dark);color:var(--accent);border-radius:12px;flex:none;width:46px;height:46px}
+.resume-copy{flex:1;min-width:0}
+.resume-copy h3{margin:3px 0}
+.activity-total{font-size:2rem;font-weight:650;line-height:1.2;margin-top:5px}
+.activity-chart{display:flex;gap:12px;margin-top:14px}
+.chart-col{flex:1;display:grid;gap:5px;text-align:center;color:var(--muted);font-size:.72rem}
+.bar-track{height:64px;display:flex;align-items:flex-end;justify-content:center}
+.bar{background:#7d9be4;border-radius:4px;max-width:30px;width:65%;min-height:2px}
+.task-row{display:flex;justify-content:space-between;align-items:center;gap:4px;border-top:1px solid var(--line);padding:6px 0}
+.widget-options{display:flex;flex-wrap:wrap;gap:15px;margin-top:12px}
+.settings-panel{margin-bottom:18px}
+.archive-link{display:flex;width:fit-content;align-items:center;gap:8px;color:var(--muted);margin-top:24px}
+.archive-link span{background:var(--panel);border-radius:8px;padding:2px 7px}
+.empty-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px;grid-column:1/-1}
+.empty-card p{max-width:440px}
+.empty-card .button{margin-top:5px}
+/* ===== CSS 04. DASHBOARD WIDGETS & SUBJECT CARDS — END ===== */
+
+/* ===== CSS 05. SUBJECT HUB & CHAPTER WORKSPACE — START ===== */
+.chapter-list{display:grid;gap:12px}
+.chapter-card{display:flex;gap:12px;align-items:center;padding:16px;min-width:0}
+.chapter-details{flex:1;min-width:0;overflow-wrap:anywhere}
+.chapter-details h3 a:hover{color:var(--accent)}
+.local-badge{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.83rem}
+.workspace-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:16px;min-height:62vh}
+.workspace-grid.expanded{grid-template-columns:1fr}
+.document-shell{display:flex;flex-direction:column}
+.document-empty{display:flex;flex-direction:column;flex:1;align-items:center;justify-content:center;border:1px dashed #48566d;border-radius:12px;gap:12px;padding:30px;text-align:center}
+.document-empty p{max-width:400px}
+.notes-panel{display:flex;flex-direction:column;gap:5px;min-height:270px}
+.notes-panel textarea{resize:vertical;flex:1;min-height:180px;line-height:1.7}
+.notes-panel .section-heading{margin-bottom:8px}
+.notes-panel p{margin-top:5px}
+/* ===== CSS 05. SUBJECT HUB & CHAPTER WORKSPACE — END ===== */
+
+/* ===== CSS 06. DIALOGS AND STATUS MESSAGES — START ===== */
+.dialog{background:#202632;color:var(--text);border:1px solid #45536a;border-radius:var(--radius);padding:24px;width:min(92vw,440px)}
+.dialog::backdrop{background:#080b11b0;backdrop-filter:blur(3px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+.dialog label{display:block;margin:8px 0;font-size:.88rem;color:var(--muted)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.error-text{color:var(--danger);font-size:.84rem;margin-top:7px}
+.toast{position:fixed;bottom:22px;right:22px;padding:12px 16px;max-width:min(85vw,460px);border-radius:10px;border:1px solid #517565;background:#203c33;color:#d3f8e7;box-shadow:0 10px 26px #0b0e14a0;z-index:5}
+.toast-error{background:#552e36;border-color:#8b4a55;color:#ffd9df}
+/* ===== CSS 06. DIALOGS AND STATUS MESSAGES — END ===== */
+
+/* ===== CSS 07. TABLET AND MOBILE LAYOUTS — START ===== */
+@media(max-width:970px){:root{--sidebar-width:184px}.sidebar{padding:20px 12px}main{padding:26px 22px}.workspace-grid{grid-template-columns:minmax(0,6fr) minmax(0,4fr)}.subject-card{min-height:180px}.card-head{flex-wrap:wrap}}
+@media(max-width:710px){.app-shell{display:block}.sidebar{height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}.brand{padding:0;font-size:1.2rem;gap:7px}.brand-mark{height:32px;width:32px}.sidebar nav{margin-left:auto;display:flex;gap:3px}.nav-link{padding:8px;font-size:.84rem;gap:4px}.side-bottom{display:none}main{padding:23px 16px 30px}.clock-panel{padding:22px;min-height:130px}.clock-art{opacity:.65;right:5px;width:115px;height:115px}.widget-grid{grid-template-columns:1fr}.workspace-grid{grid-template-columns:1fr}.document-shell{min-height:240px}.notes-panel{min-height:240px}.chapter-card{flex-wrap:wrap}.chapter-details{flex-basis:55%}.chapter-card .button{margin-left:auto}.subject-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.resume-panel{flex-wrap:wrap}.resume-panel .button{margin-left:auto}.page-heading{margin-bottom:18px}.panel,.subject-card,.chapter-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+/* ===== CSS 07. TABLET AND MOBILE LAYOUTS — END ===== */
+
+/* ===== CSS 08. COLLAPSIBLE SIDEBAR & SUBJECT TABS — START ===== */
+/* Change these values to adjust the open and minimized sidebar widths. */
+:root {
+  --sidebar-width:248px;
+  --sidebar-collapsed-width:66px;
+}
+.app-shell{grid-template-columns:var(--sidebar-width) minmax(0,1fr);transition:grid-template-columns .18s ease}
+.app-shell.sidebar-collapsed{grid-template-columns:var(--sidebar-collapsed-width) minmax(0,1fr)}
+.sidebar{min-width:0;overflow:hidden;padding:20px 12px 12px;gap:12px}
+.sidebar-header{display:flex;align-items:center;gap:6px;justify-content:space-between;flex:none}
+.brand{padding:3px 4px;min-width:0;gap:8px;font-size:1.25rem}
+.brand-mark{flex:none;width:34px;height:34px;border-radius:10px}
+.brand-name{white-space:nowrap}
+.sidebar-toggle{flex:none;width:32px;height:32px;padding:6px}
+.sidebar .sidebar-navigation{display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#46566d transparent}
+.nav-link{padding:10px;min-height:40px;gap:9px;min-width:0}
+.nav-link>span:first-child{width:22px;text-align:center;flex:none}
+.nav-link>.nav-label{font-size:.88rem;color:inherit;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.nav-section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:650;padding:12px 10px 4px}
+.subject-navigation{display:flex;flex-direction:column;gap:3px;min-width:0;margin-bottom:8px}
+.nav-subject-group{min-width:0}
+.nav-subject-row{display:flex;min-width:0;align-items:center;border-radius:9px;gap:2px}
+.nav-subject-row:hover{background:#222c3b}
+.nav-subject-row.subject-active{background:#24324a}
+.nav-subject-link{display:flex;align-items:center;min-width:0;flex:1;padding:9px 5px 9px 9px;gap:9px;border-radius:9px;font-size:.85rem;font-weight:600;color:#dae2ef;min-height:40px}
+.nav-subject-link.active{color:#c3d3ff}
+.nav-subject-link .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-subject-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:var(--accent)}
+.nav-tree-toggle{width:30px;height:32px;flex:none;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:7px;padding:0;margin-right:3px}
+.nav-tree-toggle:hover{background:#35425a;color:var(--text)}
+.nav-chapter-list{display:flex;flex-direction:column;gap:2px;border-left:1px solid #39475c;margin:3px 0 5px 19px;padding:2px 0 2px 7px}
+.nav-chapter-link{display:flex;align-items:center;gap:8px;min-height:35px;padding:8px 7px;border-radius:7px;color:var(--muted);font-size:.8rem;line-height:1.35;min-width:0}
+.nav-chapter-link span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nav-chapter-link:hover{background:#242e3c;color:var(--text)}
+.nav-chapter-link.active{background:#314467;color:#dce7ff;font-weight:600}
+.nav-chapter-dot{width:5px;height:5px;border-radius:50%;flex:none;background:currentColor;opacity:.65}
+.nav-empty{font-size:.78rem;line-height:1.4;color:var(--muted);padding:7px 10px}
+.sidebar .side-bottom{flex:none;padding:9px 10px;margin-top:0}
+.sidebar-collapsed .sidebar{padding:14px 8px 10px;gap:13px}
+.sidebar-collapsed .sidebar-header{flex-direction:column;gap:9px}
+.sidebar-collapsed .brand{padding:0}
+.sidebar-collapsed .brand-name,
+.sidebar-collapsed .nav-label,
+.sidebar-collapsed .nav-tree-toggle,
+.sidebar-collapsed .nav-section-label,
+.sidebar-collapsed .nav-chapter-list{display:none}
+.sidebar-collapsed .nav-link{justify-content:center;padding:10px 0}
+.sidebar-collapsed .nav-subject-link{justify-content:center;padding:9px 0;flex:none;width:100%}
+.sidebar-collapsed .side-bottom{justify-content:center;padding:9px 0}
+.workspace-page{max-width:none}
+@media(max-width:970px){
+  :root{--sidebar-width:214px}
+  .sidebar{padding:16px 9px 10px}
+  .brand{font-size:1.14rem}
+}
+@media(max-width:710px){
+  .app-shell,.app-shell.sidebar-collapsed{display:block}
+  .sidebar,.sidebar-collapsed .sidebar{position:sticky;top:0;height:auto;z-index:4;display:flex;flex-direction:column;align-items:stretch;padding:9px 15px;gap:8px;border:0;border-bottom:1px solid var(--line);overflow:visible}
+  .sidebar .sidebar-header,.sidebar-collapsed .sidebar-header{flex-direction:row;justify-content:space-between}
+  .sidebar .brand{gap:8px}
+  .sidebar-collapsed .brand-name{display:inline}
+  .sidebar .sidebar-navigation{max-height:42vh;flex:0;margin:0;display:flex;flex-direction:column;gap:3px;overflow-y:auto;padding:2px 0}
+  .sidebar-collapsed .sidebar-navigation{display:none}
+  .sidebar .side-bottom{display:none}
+  .sidebar .nav-link{width:100%}
+  .nav-subject-link{min-height:42px}
+  .nav-chapter-link{min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){.app-shell{transition:none}}
+/* ===== CSS 08. COLLAPSIBLE SIDEBAR & SUBJECT TABS — END ===== */

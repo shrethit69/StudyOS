@@ -1,0 +1,66 @@
+/* ===== TOOLS CSS 01. WORKSPACE DOCK AND EXPANDABLE TOOL PANEL — START ===== */
+#tool-dock{padding:9px 10px;flex:none;border-radius:12px;min-width:0}
+.tool-dock-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:.85rem}
+.tool-dock-title .filter-button{display:flex;align-items:center;gap:5px;font-size:.73rem;min-height:28px;padding:4px 7px}
+.pinned-tools{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
+.tool-shortcut{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:46px;padding:7px;border-radius:8px;background:#263246;color:#c6d9ff;border:1px solid #3a4a66;font-size:.69rem;font-weight:550}
+.tool-shortcut:hover,.tool-shortcut.selected{background:#405983;border-color:#8baafa;color:#e3edff}
+.phase2-grid #workspace-utilities .tool-panel{display:flex;flex-direction:column;flex:2;min-height:120px;min-width:0;padding:12px;overflow:hidden}
+.tool-panel .section-heading{margin:0 0 6px;flex:none}
+.tool-panel .section-heading h2{font-size:.94rem}
+#tool-content{flex:1;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#52627e transparent}
+.phase2-grid[data-expanded="tool"] #workspace-utilities{display:flex;flex-direction:column}
+.phase2-grid[data-expanded="tool"] .tool-panel{flex:1}
+#tool-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px}
+.tool-library-card{border:1px solid #3e4e66;background:#192432;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tool-library-card-head{display:flex;justify-content:space-between;align-items:center;color:#a3bfff}
+.tool-library-card strong{font-size:.8rem;overflow-wrap:anywhere}
+.tool-library-card .icon-button{width:27px;height:27px;padding:4px}
+.tool-library-card .pinned{color:#a3bfff;background:#354b6c}
+.tool-library-card .pinned svg{fill:#9cbbff25}
+.phase2-grid[data-expanded="tool"] #tool-library-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+/* ===== TOOLS CSS 01. WORKSPACE DOCK AND EXPANDABLE TOOL PANEL — END ===== */
+
+/* ===== TOOLS CSS 02. REUSABLE TOOL CONTROLS — START ===== */
+.tool-form{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tool-form label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:.8rem;min-width:0}
+.tool-form .tool-inline{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.tool-form input:not([type=checkbox]):not([type=range]):not([type=color]),.tool-form textarea,.tool-form select{padding:7px 8px;border-radius:7px;font-size:.83rem;min-width:0;max-width:100%;width:100%;font:inherit;font-size:.84rem}
+.tool-form select{color:var(--text);background:#192333;border:1px solid #40506a}
+.tool-form textarea{min-height:55px;resize:vertical}
+.tool-form .tool-inline select{width:fit-content}
+.tool-form .tool-fields{display:flex;align-items:flex-end;gap:7px}
+.tool-fields label{flex:1;min-width:0}
+.tool-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:0}
+.tool-actions input:not([type=checkbox]):not([type=range]):not([type=color]){flex:1;min-width:100px}
+.tool-result{display:block;font-size:clamp(1.15rem,3vw,1.6rem);font-weight:650;color:#bcceff;overflow-wrap:anywhere;padding:8px 10px;border:1px solid #3d5071;background:#152033;border-radius:8px;min-height:40px;font-variant-numeric:tabular-nums}
+.tool-list{display:grid;gap:8px;min-width:0}
+.tool-entry-form,.tool-entry{display:flex;flex-direction:column;gap:7px;background:#192432;border:1px solid #3e4e66;border-radius:9px;padding:10px;min-width:0}
+.tool-entry strong{font-size:.85rem;overflow-wrap:anywhere}
+.tool-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.tool-entry .filter-button{font-size:.74rem;padding:5px 8px;min-height:28px}
+.completed-entry .check-row span{text-decoration:line-through;color:var(--muted)}
+.overdue{color:#ffacac}
+.graph-canvas{width:100%;height:230px;border:1px solid #3e4e66;background:#121b29;border-radius:8px}
+.phase2-grid[data-expanded="tool"] .graph-canvas{height:45vh;min-height:260px}
+.equation-preview,.formula-math{background:#eef1f7;color:#152033;border-radius:8px;padding:8px;overflow-x:auto;min-width:0}
+.equation-preview{min-height:60px}
+.equation-preview .katex-display,.formula-math .katex-display{margin:.4em 0}
+.formula-math .katex{font-size:.9em}
+.timer-clock{text-align:center;font-size:clamp(1.45rem,4vw,2.5rem)}
+.sketch-controls label{flex-direction:row;align-items:center}
+.sketch-controls input[type=color]{width:35px;height:30px;padding:2px;border:1px solid #3b4b62;border-radius:5px;background:#172233}
+.sketch-controls input[type=range]{width:70px;accent-color:var(--accent)}
+.sketch-canvas{display:block;width:100%;aspect-ratio:8/5;height:auto;background:#fff;border:1px solid #56637a;border-radius:7px;touch-action:none;cursor:crosshair}
+.phase2-grid[data-expanded="tool"] .sketch-canvas{max-width:850px;align-self:center}
+.youtube-player{overflow:hidden;aspect-ratio:16/9;background:#000;border-radius:8px}
+.youtube-player iframe{width:100%;height:100%;border:0;display:block}
+.phase2-grid[data-expanded="tool"] .youtube-player{max-width:850px;width:100%;align-self:center}
+/* ===== TOOLS CSS 02. REUSABLE TOOL CONTROLS — END ===== */
+@media(max-width:850px){
+  .phase2-grid #workspace-utilities{display:flex;flex-direction:column}
+  .phase2-grid #workspace-utilities .tool-panel{min-height:260px;max-height:60vh}
+  .phase2-grid[data-expanded="tool"] #workspace-utilities .tool-panel{max-height:none;min-height:65vh}
+  .phase2-grid[data-expanded="tool"] #tool-content{overflow:visible}
+}
+.tool-entry .planner-date-edit{flex:1;min-width:125px!important;max-width:160px!important;padding:4px 6px!important}

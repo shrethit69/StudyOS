@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {encodeSnapshot,decodeSnapshot,validateSnapshot,summarize} from "../storage/backup.js";
+const snapshot={records:[{id:"s",type:"subject",name:"FMM"},{id:"c",type:"chapter",subjectId:"s",name:"Turbines",notes:"Revision"},{id:"m",type:"material",chapterId:"c",name:"Book",kind:"pdf",mime:"application/pdf",size:6},{id:"v",type:"viewer",chapterId:"c",materialId:"m",state:{paneHeight:150}}],files:[{id:"m",blob:new Blob(["%PDF-1"],{type:"application/pdf"})}]};
+const b=encodeSnapshot(snapshot),decoded=await decodeSnapshot(b);
+assert.deepEqual(decoded.records,snapshot.records);
+assert.equal(await decoded.files[0].blob.text(),"%PDF-1");
+assert.deepEqual(summarize(decoded),{subjects:1,chapters:1,materials:1,bytes:6});
+await assert.rejects(()=>decodeSnapshot(b.slice(0,b.size-1)),/file|trailing/i);
+await assert.rejects(()=>decodeSnapshot(new Blob(["wrong"])),/backup/i);
+assert.throws(()=>validateSnapshot({...snapshot,files:[]}),/missing/i);
+assert.throws(()=>validateSnapshot({...snapshot,records:[...snapshot.records,snapshot.records[0]]}),/duplicate/i);
+console.log("PASS: binary backup roundtrip, metadata and blob preservation, truncated and invalid backup rejection");

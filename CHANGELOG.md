@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.4.0 — Global tools, stacked video and portable storage
+
+- Moved ten retained tools to the global Tabs Bar library, with personal/chapter context and expand/restore. Removed the four unwanted tool interfaces while preserving historical records.
+- Added YouTube panes to the existing PDF/image document stack, including saved links, independent height, expand/restore and explicit online loading.
+- Added storage statistics, persistent-storage request, binary export/import, backup validation, recovery-download prompt and atomic restore.
+- Added PWA manifest, icons and versioned local app-shell caching including PDF/KaTeX assets.
+- Added optional Google Drive application-data snapshots using user-authorized OAuth; immutable versions, manual upload/download/restore, no automatic merging.
+- Added backup and Phase 4 smoke tests. Tablet hosting and real Google OAuth setup still require user configuration.
+
+## 0.3.0 — Study tools and document height
+
+- Fixed document panes shrinking as multiple PDFs/images are opened. Added independent, saved 50–180% height settings.
+- Added all 14 approved study tools with configurable pins, chapter-local data and full-panel expansion.
+- Locally bundled KaTeX for equations; added safe scientific calculations, engineering unit conversions and function plotting.
+- Added study timer with logged intervals and dashboard totals, sketchpad, text editor, chapter tasks, revision planner, flashcards and quizzes.
+- Added engineering glossary with personal definitions and online YouTube embeds with external-link fallback.
+- Added maths and tool integration tests; preserved the existing database and document files.
+- PWA, backup/export/import, cross-device sync and inline rich-text/handwritten notes remain pending.
+
+## 0.2.0 — Document workspace and Materials Hub
+
+- Bundled PDF.js and fonts/worker assets locally for offline PDF reading.
+- Added separate binary document storage in the existing IndexedDB schema.
+- Implemented vertically stacked independent PDF/image viewers, lazy page rendering and canvas cleanup.
+- Added selected-document toolbar, zoom, clockwise rotation, fit controls, page navigation, text search, selection and persistent page highlights.
+- Added persistent document positions, adjustable workspace layout, active document selection, and expandable document/notes/answer panels.
+- Added chapter Materials Hub with multi-file uploads, drag/drop, grid/list, thumbnails, favourites, filters, renaming, external links and deletion.
+- Added document-specific answer banks with optional page references.
+- Added cascading deletion of material metadata, binary files, answer records and highlights.
+- Added cache-safe local server for easier upgrades and dedicated integration tests.
+- Tool library, richer editing, embedded video, installable PWA, cross-device sync and backup/import/export are pending.
+
+## 0.1.1 — Collapsible navigation sidebar
+
+- Added a narrow icon rail and expand/restore control.
+- Added expandable subject groups with direct chapter links and active-page highlighting.
+- Sidebar preferences are saved locally without changing the existing storage schema or clearing study data.
+- Updated tests and beginner-friendly upgrade instructions.
+
+## 0.1.0 — Foundation
+
+- Fresh responsive, dark StudyOS interface based on the agreed dashboard and chapter structure.
+- Added IndexedDB storage, subject and chapter management, archives, tasks, widget settings, actual local chapter-opening statistics, clock and resume.
+- Added persistent plain-text chapter notes and expand/restore.
+- Added Windows launcher, file map, project specification and smoke test.
+- Document viewing, Materials, document answer banks, sync and other tools are pending.
