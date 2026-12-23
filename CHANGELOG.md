@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — PDF drawing and rendering optimization
+- Added a collapsible PDF drawing toolbox: pen, custom color and thickness, stroke eraser, undo/redo, clear page and scroll/text selection mode.
+- Store editable PDF-coordinate strokes by material and page; preserve original files, highlights, and existing data; include strokes in validated backups and deletion cascades.
+- Limit PDF render jobs to two across the whole workspace; prioritize nearby pages, cancel offscreen jobs and avoid full-document scans on scrolling.
+- No bookmarks or thumbnail sidebar. Undo/redo history is session-local.
+- Offline shell includes both new modules.
+
 ## 0.5.0 — Universal reading workspace and answer images
 - Added local read-only DOCX, PPTX and TXT previews and original-file download; no external conversion service.
 - Added open-document type filters in the old search row, moving PDF search into the tool bar.

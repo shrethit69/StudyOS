@@ -68,4 +68,9 @@ Local storage and sync are designed together from the start. Phase 2 uses record
 - Universal local reading: PDF, DOCX, PPTX, TXT, images and video; Office is read-only.
 - Type filters in former search row; PDF search in document tools.
 - Answer bank supports binary image attachments with backup and cascade deletion.
-- Further approved work: advanced PDF tools and rendering optimization, syllabus completion tracker, revision reminders, study activity statistics, customizable dashboard widgets, exam countdown, recently opened materials, light/dark theme, smooth animations. Separate handwritten notes and Office editing deferred.
+- Further approved work: syllabus completion tracker, revision reminders, study activity statistics, customizable dashboard widgets, exam countdown, recently opened materials, light/dark theme, smooth animations. Separate handwritten notes and Office editing deferred.
+
+## 0.6.0 — PDF drawing and rendering
+- Collapsible pen, color, thickness, whole-stroke eraser, undo/redo, clear-page drawings and navigation mode; no bookmarks or thumbnails.
+- PDF-space page-scoped strokes saved separately from original PDFs, included in backups; history lasts for the active chapter visit.
+- Shared two-job PDF rendering queue and nearby-page tracking; existing document tools preserved.

@@ -7,6 +7,8 @@ const OFFLINE_ASSETS=[
   "components/chapters.js",
   "components/dashboard.js",
   "components/document-viewer.js",
+  "components/pdf-ink.js",
+  "components/pdf-render-queue.js",
   "components/office-reader.js",
   "components/office-pane.js",
   "components/global-tools.js",

@@ -2,6 +2,8 @@
 import { readMaterialFile } from "../storage/database.js";
 import { escapeHTML as e } from "./ui.js";
 import { icon } from "./icons.js";
+import { InkLayer, DEFAULT_INK } from "./pdf-ink.js";
+import { pdfRenderQueue } from "./pdf-render-queue.js";
 
 const vendor = new URL("../vendor/pdfjs/", import.meta.url);
 let enginePromise;
@@ -26,6 +28,8 @@ export class DocumentPane {
     this.cb = callbacks;
     this.items = [];
     this.jobs = new Set();
+    this.liveItems = new Set();
+    this.inkTool = {...DEFAULT_INK};
     this.wanted = new Set();
     this.revision = 0;
     this.searchVersion = 0;
@@ -33,7 +37,7 @@ export class DocumentPane {
     this.ready = false;
     this.destroyed = false;
     this.actualScale = 1;
-    this.inView = true;
+    this.inView = false;
     this.hasLayout = false;
     this.root = document.createElement("section");
     this.root.className = "document-pane";
@@ -56,14 +60,17 @@ export class DocumentPane {
     this.root.querySelector(".doc-close").addEventListener("click",()=>this.cb.close());
     this.scroll.addEventListener("focus",()=>this.cb.select());
     this.scroll.addEventListener("scroll",()=>this.schedule(),{passive:true});
+    // Opening the toolbox can change fit-page dimensions. Let a live stroke
+    // finish before rebuilding the page so a resize never drops that gesture.
+    const finishResize=()=>{
+      if(!this.ready || this.destroyed || !this.scroll.clientWidth || !this.scroll.clientHeight)return;
+      if([...this.liveItems].some(item=>item.ink?.gesture)){this.resizeTimer=setTimeout(finishResize,100);return;}
+      if(!this.hasLayout)this.layout(true);
+      else if(this.state.mode!=="manual" && Math.abs(this.computeScale()-this.actualScale)>0.012)this.layout();
+      else this.schedule();
+    };
     this.resizeObserver = new ResizeObserver(()=>{
-      clearTimeout(this.resizeTimer);
-      this.resizeTimer=setTimeout(()=>{
-        if(!this.ready || this.destroyed || !this.scroll.clientWidth || !this.scroll.clientHeight)return;
-        if(!this.hasLayout)this.layout(true);
-        else if(this.state.mode!=="manual" && Math.abs(this.computeScale()-this.actualScale)>0.012)this.layout();
-        else this.schedule();
-      },100);
+      clearTimeout(this.resizeTimer);this.resizeTimer=setTimeout(finishResize,100);
     });
     this.resizeObserver.observe(this.scroll);
   }
@@ -196,9 +203,9 @@ export class DocumentPane {
     this.revision++;
     this.hasLayout=true;
     this.actualScale=this.computeScale();
+    if(!this.image)for(const item of this.liveItems)this.release(item);
     for(const item of this.items){
-      if(!this.image)this.release(item);
-      item.error=false;
+      if(item.error){item.el.replaceChildren();item.error=false;}
       this.resizePaper(item);
     }
     if(this.image){
@@ -271,8 +278,8 @@ export class DocumentPane {
     this.inView=visible;
     if(visible){if(this.ready&&!this.hasLayout)this.layout(true);this.schedule();}
     else if(!this.image){
-      this.wanted.clear();
-      for(const item of this.items)if(item.rendered||item.job)this.release(item);
+      this.wanted.clear();pdfRenderQueue.drop(this);
+      for(const item of this.liveItems)this.release(item);
     }
   }
   updateVisiblePages() {
@@ -293,30 +300,28 @@ export class DocumentPane {
       wanted.add(item.number);
     }
     this.wanted=wanted;
-    for(const item of this.items){
-      if(!wanted.has(item.number)&&(item.rendered||item.job))this.release(item);
-    }
+    for(const item of this.liveItems)if(!wanted.has(item.number))this.release(item);
     this.pump();
   }
-  pump() {
-    if(this.destroyed||!this.inView||this.jobs.size>=MAX_JOBS)return;
-    const candidates=this.items.filter(item=>this.wanted.has(item.number)&&!item.rendered&&!item.job&&!item.error)
-      .sort((a,b)=>Math.abs(a.number-this.state.page)-Math.abs(b.number-this.state.page));
-    while(candidates.length&&this.jobs.size<MAX_JOBS){
-      const item=candidates.shift();
-      const job={revision:this.revision,cancelled:false,task:null,text:null};
-      item.job=job;this.jobs.add(job);
-      this.renderPage(item,job).catch(error=>{
-        if(!job.cancelled&&!this.destroyed&&error?.name!=="RenderingCancelledException"){
-          item.error=true;item.el.replaceChildren();
-          const msg=document.createElement("div");msg.className="page-render-error";msg.textContent="Page "+item.number+" could not be rendered.";item.el.append(msg);
-          console.warn("PDF page render",error);
-        }
-      }).finally(()=>{
-        this.jobs.delete(job);if(item.job===job)item.job=null;
-        if(!this.destroyed)this.pump();
-      });
-    }
+  pump(){if(!this.destroyed&&this.inView)pdfRenderQueue.request(this);}
+  nextRender(){
+    if(this.destroyed||!this.inView||this.jobs.size>=MAX_JOBS)return null;
+    const item=[...this.wanted].map(n=>this.items[n-1]).filter(i=>!i.rendered&&!i.job&&!i.error)
+      .sort((a,b)=>Math.abs(a.number-this.state.page)-Math.abs(b.number-this.state.page))[0];
+    if(!item)return null;
+    const job={revision:this.revision,cancelled:false,task:null,text:null};
+    item.job=job;this.jobs.add(job);this.liveItems.add(item);
+    return this.renderPage(item,job).catch(error=>{
+      if(!job.cancelled&&!this.destroyed&&error?.name!=="RenderingCancelledException"){
+        item.error=true;this.release(item);
+        const msg=document.createElement("div");msg.className="page-render-error";msg.textContent="Page "+item.number+" could not be rendered.";item.el.append(msg);
+        console.warn("PDF page render",error);
+      }
+    }).finally(()=>{
+      this.jobs.delete(job);if(item.job===job)item.job=null;
+      if(job.cancelled&&!item.job&&!item.rendered)item.page?.cleanup?.();
+      this.pump();
+    });
   }
   validJob(item,job) {
     return !this.destroyed&&!job.cancelled&&job.revision===this.revision&&item.job===job;
@@ -343,6 +348,8 @@ export class DocumentPane {
     if(!this.validJob(item,job))return;
     item.rendered=true;
     this.paintHighlights(item);
+    item.ink=new InkLayer(item,()=>this.cb.inkRecords().filter(r=>r.page===item.number),change=>this.cb.inkChange(change),this.inkTool);
+    item.el.append(item.ink.root);
     // Text selection is optional for scans and is independent of canvas rendering.
     try{
       const text=await page.getTextContent();
@@ -356,6 +363,8 @@ export class DocumentPane {
     }
   }
   release(item) {
+    this.liveItems.delete(item);
+    item.ink?.destroy();item.ink=null;
     const job=item.job;
     if(job){
       job.cancelled=true;try{job.task?.cancel();}catch{}try{job.text?.cancel();}catch{}
@@ -376,7 +385,7 @@ export class DocumentPane {
     if(!this.pdf||!this.ready)return;
     const token=++this.searchVersion;
     query=query.trim();this.searchResult={query,pages:[],index:-1,status:query?"Searching…":""};
-    for(const item of this.items)this.markSearch(item);
+    for(const item of this.liveItems)this.markSearch(item);
     this.cb.update();
     if(!query)return;
     const needle=query.toLocaleLowerCase().replace(/\s+/g," ");
@@ -392,7 +401,7 @@ export class DocumentPane {
       }
       this.searchResult.status=this.searchResult.pages.length?`${this.searchResult.pages.length} matching page(s)`:"No matches";
       if(this.searchResult.pages.length)this.searchMove(1);
-      for(const item of this.items)this.markSearch(item);
+      for(const item of this.liveItems)this.markSearch(item);
       this.cb.update();
     }catch(error){
       if(token===this.searchVersion&&!this.destroyed){this.searchResult.status="Search failed";this.cb.update();}
@@ -448,18 +457,23 @@ export class DocumentPane {
     }
     item.el.append(layer);
   }
-  refreshHighlights(){for(const item of this.items)if(item.rendered)this.paintHighlights(item);}
+  refreshHighlights(){for(const item of this.liveItems)if(item.rendered)this.paintHighlights(item);}
+  setInkTool(tool){
+    if(Object.keys(tool).every(key=>tool[key]===this.inkTool[key]))return;
+    this.inkTool=tool;for(const item of this.liveItems)item.ink?.setTool(tool);
+  }
+  refreshInk(){for(const item of this.liveItems)item.ink?.refresh();}
 // ===== VIEW 04. SEARCH AND PDF HIGHLIGHTS — END =====
 
 // ===== VIEW 05. DISPOSAL — START =====
   destroy({save=true}={}) {
     if(this.destroyed)return;
     if(save&&this.ready)this.saveNow();
-    this.destroyed=true;this.searchVersion++;this.revision++;
+    this.destroyed=true;this.searchVersion++;this.revision++;pdfRenderQueue.drop(this);
     clearTimeout(this.saveTimer);clearTimeout(this.resizeTimer);
     if(this.frame)cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
-    for(const item of this.items)if(!this.image)this.release(item);
+    if(!this.image)for(const item of this.liveItems)this.release(item);
     if(this.imageURL)URL.revokeObjectURL(this.imageURL);
     if(this.loadingTask)this.loadingTask.destroy().catch(()=>{});
     this.root.remove();

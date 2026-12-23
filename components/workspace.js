@@ -10,6 +10,7 @@ import { askName } from "./ui.js";
 import { OfficePane } from "./office-pane.js";
 import { OPEN_KINDS } from "../storage/material-types.js";
 import { AnswerBank } from "./answer-bank.js";
+import { DEFAULT_INK, validInk } from "./pdf-ink.js";
 
 const viewerId=id=>"view:"+id;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -37,7 +38,12 @@ function layoutHTML(subject,chapter){
           <div class="toolbar-group">${tool("highlight","Highlight selected text","highlighter")}<button type="button" class="filter-button" data-tool="clear-highlights" disabled>Clear marks</button></div>
           <div class="document-search toolbar-group"><input type="search" id="pdf-search" aria-label="Search PDF text" placeholder="Find PDF text…" disabled><button type="button" class="filter-button" data-tool="search" disabled>Find</button><button type="button" class="icon-button" data-tool="search-prev" aria-label="Previous search result" disabled>‹</button><button type="button" class="icon-button" data-tool="search-next" aria-label="Next search result" disabled>›</button><span id="search-status" class="muted small" role="status"></span></div>
         </div>
-        <div class="document-type-filters" role="group" aria-label="Open document types">${[["all","All"],["pdf","PDF"],["word","Word"],["ppt","PowerPoint"],["text","Text"],["image","Images"],["video","Videos"]].map(([key,label])=>`<button class="filter-button" type="button" data-doc-filter="${key}" aria-pressed="${key==="all"}">${label}</button>`).join("")}</div>
+        <div class="document-type-filters" role="group" aria-label="Open document types">${[["all","All"],["pdf","PDF"],["word","Word"],["ppt","PowerPoint"],["text","Text"],["image","Images"],["video","Videos"]].map(([key,label])=>`<button class="filter-button" type="button" data-doc-filter="${key}" aria-pressed="${key==="all"}">${label}</button>`).join("")}<button id="ink-toggle" type="button" class="filter-button ink-toggle" aria-expanded="false" aria-controls="ink-toolbox" disabled>${icon("pencil",16)} Draw</button></div>
+        <div id="ink-toolbox" class="ink-toolbox panel" hidden aria-label="PDF drawing tools">
+          <div class="toolbar-group"><button type="button" class="filter-button" data-ink-mode="pen" aria-pressed="true">Pen</button><button type="button" class="filter-button" data-ink-mode="eraser" aria-pressed="false">Eraser</button><button type="button" class="filter-button" data-ink-mode="off" aria-pressed="false">Scroll / select</button></div>
+          <div class="toolbar-group"><label for="ink-color">Color</label><input type="color" id="ink-color" value="#e53935"><label for="ink-width">Thickness</label><input id="ink-width" type="range" min="1" max="20" step="1" value="3"><output id="ink-width-label" for="ink-width">3</output></div>
+          <div class="toolbar-group"><button type="button" class="filter-button" data-ink-action="undo" disabled>Undo</button><button type="button" class="filter-button" data-ink-action="redo" disabled>Redo</button><button type="button" class="filter-button" data-ink-action="clear">Clear drawings</button><button type="button" class="icon-button" id="ink-close" aria-label="Close drawing tools" title="Close drawing tools">×</button></div>
+        </div>
         <div id="document-stack" aria-label="Open documents"></div>
       </section>
       <div id="workspace-utilities">
@@ -54,6 +60,7 @@ function layoutHTML(subject,chapter){
 export class ChapterWorkspace {
   constructor(root, subject, chapter, api) {
     this.root=root;this.chapter=chapter;this.id=chapter.id;this.api=api;
+    this.inkOpen=false;this.inkTool={...DEFAULT_INK};this.inkHistory=new Map();this.inkPending=null;
     this.panes=new Map();this.docFilter="all";this.disposed=false;this.expanded=null;this.stackBeforeExpand=0;
     const base={id:"workspace:"+this.id,type:"workspace",chapterId:this.id,openIds:[],activeId:null,split:70,materialView:"grid",stackScroll:0};
     this.prefs={...base,...api.get(base.id)};
@@ -113,7 +120,8 @@ export class ChapterWorkspace {
     const pane=new Pane(material,{...DEFAULT_VIEW,...saved?.state},{
       select:()=>this.select(id),expand:()=>this.toggleExpand("doc:"+id),close:()=>this.closePane(id),
       save:state=>this.saveViewer(id,state),update:()=>{if(this.prefs.activeId===id)this.updateToolbar();},
-      highlights:()=>this.api.all("highlight").filter(h=>h.materialId===id)
+      highlights:()=>this.api.all("highlight").filter(h=>h.materialId===id),
+      inkRecords:()=>this.api.all("ink").filter(r=>r.materialId===id),inkChange:change=>this.changeInk(id,change)
     });
     this.panes.set(id,pane);this.stack.append(pane.root);this.paneObserver.observe(pane.root);pane.open();return pane;
   }
@@ -165,16 +173,17 @@ export class ChapterWorkspace {
   renameMaterial(material){this.panes.get(material.id)?.rename(material);this.answers.refreshName(material);this.updateToolbar();}
   async removeMaterial(material){
     const id=material.id;
+    if(this.inkPending)await this.inkPending;
     const previous={...this.prefs,openIds:[...this.prefs.openIds]};
     const wasOpen=this.panes.has(id);
     this.deleting=id;
     this.closePane(id,{save:false,persist:false});
     const images=this.api.all("answer-image").filter(r=>r.materialId===id).map(r=>r.id);
-    const related=[...this.api.all("answer"),...this.api.all("highlight")].filter(r=>r.materialId===id).map(r=>r.id);
+    const related=[...this.api.all("answer"),...this.api.all("highlight"),...this.api.all("ink")].filter(r=>r.materialId===id).map(r=>r.id);
     const updated=updateRecord(this.prefs,{openIds:[...this.panes.keys()],activeId:this.prefs.activeId});
     try{
       await this.api.commit({put:[updated],remove:[id,viewerId(id),...related,...images],removeFiles:[id,...images]});
-      this.prefs=updated;this.answers.forget(id);
+      this.prefs=updated;this.answers.forget(id);this.inkHistory.delete(id);
       toast("Material deleted");
     }catch(error){
       this.prefs=previous;
@@ -261,6 +270,7 @@ export class ChapterWorkspace {
         (action==="prev"&&pane.state.page<=1)||(action==="next"&&pane.state.page>=pane.count);
       if(["fit-width","fit-page"].includes(action))button.setAttribute("aria-pressed",String(ready&&pane.state.mode===action));
     }
+    this.updateInkTools();
   }
   jump(page){if(!this.activePane()?.jump(Number(page)))toast("Enter a valid page number.",true);}
   async toolbarAction(action){
@@ -291,7 +301,77 @@ export class ChapterWorkspace {
     }
     this.updateToolbar();
   }
+  // ===== WS 04. OPTIONAL PDF DRAWING TOOLBOX & UNDO HISTORY — START =====
+  historyFor(id){
+    if(!this.inkHistory.has(id))this.inkHistory.set(id,{undo:[],redo:[]});
+    return this.inkHistory.get(id);
+  }
+  updateInkTools(){
+    if(this.disposed)return;
+    const pane=this.activePane(),pdf=!!pane?.ready&&pane.material.kind==="pdf";
+    const toggle=this.root.querySelector("#ink-toggle"),box=this.root.querySelector("#ink-toolbox");
+    if(!pdf)this.inkOpen=false;
+    toggle.disabled=!pdf;toggle.setAttribute("aria-expanded",String(this.inkOpen));
+    box.hidden=!this.inkOpen;
+    for(const [id,p] of this.panes)p.setInkTool?.({...this.inkTool,mode:this.inkOpen&&id===pane?.material.id?this.inkTool.mode:"off",busy:!!this.inkPending});
+    if(!this.inkOpen)return;
+    const history=this.historyFor(pane.material.id);
+    for(const b of box.querySelectorAll("[data-ink-mode]"))b.setAttribute("aria-pressed",String(b.dataset.inkMode===this.inkTool.mode));
+    for(const b of box.querySelectorAll("[data-ink-action]"))b.disabled=!!this.inkPending||
+      (b.dataset.inkAction==="undo"&&!history.undo.length)||(b.dataset.inkAction==="redo"&&!history.redo.length);
+  }
+  toggleInk(open){
+    this.inkOpen=open;this.inkTool.mode=open?"pen":"off";this.updateInkTools();
+  }
+  async applyInk(id,action,direction="new"){
+    if(this.inkPending||this.disposed||this.deleting===id||!this.api.get(id))return;
+    const history=this.historyFor(id);
+    const reverse=direction==="undo";
+    const puts=reverse?action.removed:action.added,removes=reverse?action.added:action.removed;
+    const pending=this.api.commit({put:puts,remove:removes.map(r=>r.id)});
+    this.inkPending=pending.catch(()=>{});this.updateInkTools();
+    try{
+      await pending;
+      if(direction==="undo"){history.undo.pop();history.redo.push(action);}
+      else if(direction==="redo"){history.redo.pop();history.undo.push(action);}
+      else{history.undo.push(action);history.redo=[];}
+      if(history.undo.length>50)history.undo.shift();
+    }catch(error){toast("Drawing could not be saved. "+error.message,true);}
+    finally{
+      this.inkPending=null;this.panes.get(id)?.refreshInk?.();this.updateInkTools();
+    }
+  }
+  changeInk(id,change){
+    if(this.inkPending||this.prefs.activeId!==id||!this.inkOpen)return;
+    const added=change.stroke&&validInk(change.stroke)?[createRecord("ink",{...change.stroke,chapterId:this.id,materialId:id})]:[];
+    const removalIds=new Set(change.remove||[]);
+    const removed=this.api.all("ink").filter(r=>r.materialId===id&&removalIds.has(r.id));
+    if(added.length||removed.length)this.applyInk(id,{added,removed});
+  }
+  async inkAction(action){
+    const pane=this.activePane();if(!pane?.ready||pane.material.kind!=="pdf"||this.inkPending)return;
+    const id=pane.material.id,history=this.historyFor(id);
+    if(action==="undo"&&history.undo.length)this.applyInk(id,history.undo.at(-1),"undo");
+    else if(action==="redo"&&history.redo.length)this.applyInk(id,history.redo.at(-1),"redo");
+    else if(action==="clear"){
+      const page=pane.state.page;
+      if(!this.api.all("ink").some(r=>r.materialId===id&&r.page===page)){toast("No drawings on this page");return;}
+      if(await confirmAction("Clear page drawings?","Only freehand drawings on this page will be removed. Text highlights are unchanged.","Clear")&&!this.disposed){
+        const removed=this.api.all("ink").filter(r=>r.materialId===id&&r.page===page);
+        if(removed.length)this.applyInk(id,{added:[],removed});
+      }
+    }
+  }
+  // ===== WS 04. OPTIONAL PDF DRAWING TOOLBOX & UNDO HISTORY — END =====
   bindEvents(){
+    this.root.querySelector("#ink-toggle").addEventListener("click",()=>this.toggleInk(!this.inkOpen));
+    this.root.querySelector("#ink-close").addEventListener("click",()=>this.toggleInk(false));
+    this.root.querySelector("#ink-color").addEventListener("input",e=>{this.inkTool.color=e.target.value;this.updateInkTools();});
+    this.root.querySelector("#ink-width").addEventListener("input",e=>{this.inkTool.width=Number(e.target.value);this.root.querySelector("#ink-width-label").textContent=e.target.value;this.updateInkTools();});
+    this.root.querySelector("#ink-toolbox").addEventListener("click",e=>{
+      const mode=e.target.closest("[data-ink-mode]");if(mode){this.inkTool.mode=mode.dataset.inkMode;this.updateInkTools();}
+      const action=e.target.closest("[data-ink-action]");if(action&&!action.disabled)this.inkAction(action.dataset.inkAction);
+    });
     this.root.querySelector("#add-video").addEventListener("click",async()=>{const url=await askName({title:"Add YouTube video",field:"YouTube URL or ID",check:v=>parseYouTubeId(v)?"":"Enter a valid YouTube video link."});if(url!==null)try{await this.addVideo(url);}catch(err){toast(err.message,true);}});
     this.root.querySelector("#open-materials").addEventListener("click",()=>this.materials.visible?this.hideMaterials():this.showMaterials());
     this.root.querySelector("#expand-notes").addEventListener("click",()=>this.toggleExpand("notes"));

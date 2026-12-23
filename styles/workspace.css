@@ -190,3 +190,18 @@
 .answer-image-draft button{justify-self:start}
 @media(max-width:700px){.document-search.toolbar-group{flex-basis:100%}.document-search.toolbar-group input{max-width:none}}
 /* ===== OFFICE CSS 01. UNIVERSAL DOCUMENT TYPE FILTER AND READERS — END ===== */
+
+/* ===== WS STYLE 06. COLLAPSIBLE PDF DRAWING TOOLS — START ===== */
+.ink-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px}
+.ink-toggle[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.ink-toolbox{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px;margin:0 0 6px}
+.ink-toolbox[hidden]{display:none}
+.ink-toolbox .toolbar-group{flex-wrap:wrap}
+.ink-toolbox label,.ink-toolbox output{font-size:12px}
+#ink-color{width:34px;height:30px;padding:2px;cursor:pointer}
+#ink-width{width:78px}
+.ink-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+.ink-layer path{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ink-layer[data-mode="pen"],.ink-layer[data-mode="eraser"]{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.ink-layer[data-mode="eraser"]{cursor:cell}
+/* ===== WS STYLE 06. COLLAPSIBLE PDF DRAWING TOOLS — END ===== */

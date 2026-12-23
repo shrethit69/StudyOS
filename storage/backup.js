@@ -1,10 +1,11 @@
+import {validInk} from "../components/pdf-ink.js";
 import {BINARY_KINDS,materialMime,imageMime} from "./material-types.js";
 // ===== BACKUP 01. PORTABLE BINARY FORMAT (NO BASE64 FILE INFLATION) — START =====
 const MAGIC="STUDYOS1";
 const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
 const HEADER_LIMIT=32*1024*1024;
 const validId=id=>typeof id==="string"&&id.length>0&&id.length<=256;
-const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
+const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","ink","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
 export function encodeSnapshot(snapshot,{device}={}){
   validateSnapshot(snapshot);
   const fileTable=snapshot.files.map(f=>({id:f.id,size:f.blob.size,mime:f.blob.type}));
@@ -64,6 +65,10 @@ export function validateSnapshot({records,files}){
     if(r.type==="answer-image"){
       const parent=ids.get(r.answerId);
       if(parent?.type!=="answer"||parent.materialId!==r.materialId||parent.chapterId!==r.chapterId||!blobs.has(r.id))throw new Error("An answer image is missing its answer or file.");
+    }
+    if(r.type==="ink"){
+      const parent=ids.get(r.materialId);
+      if(!validInk(r)||ids.get(r.chapterId)?.type!=="chapter"||parent?.type!=="material"||parent.kind!=="pdf"||parent.chapterId!==r.chapterId)throw new Error("Invalid PDF drawing.");
     }
     if(["viewer","answer","answer-image","highlight"].includes(r.type)&&ids.get(r.materialId)?.type!=="material")throw new Error("A document record is missing its material.");
   }

@@ -1,4 +1,4 @@
-# StudyOS 0.5.0 — Universal reading workspace and answer images
+# StudyOS 0.6.0 — PDF drawing and rendering optimization
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,14 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 0.6.0
+- Select a PDF and click **Draw** on the right of the document filters. Pen, eraser, color, thickness, scroll/text selection, undo, redo and clear current page are available only when expanded. Close Draw to return to normal reading.
+- Mouse, touch and stylus pointer input; drawings stay attached to their original PDF page through zoom, rotation and reopening. Eraser removes complete strokes. Undo/redo remembers the last 50 actions per document during the current chapter visit; drawings themselves persist. No PDF files are modified.
+- Drawing data is included in workspace backups. Update both devices before transferring a backup with drawings; previous backups remain compatible with 0.6.0.
+- Two simultaneous PDF render jobs across all open documents, with fair scheduling, offscreen cancellation and visible-page-only work. Actual device speed depends on document complexity and hardware.
+- No page bookmarks or thumbnail sidebar.
+- Code: `components/pdf-ink.js` handles page drawing; `components/pdf-render-queue.js` handles the shared render budget; `components/workspace.js` manages drawing controls and persistence.
 
 ## New in 0.5.0
 - Read DOCX, PPTX and TXT alongside PDFs, raster images and YouTube videos. The original files are kept locally and included in backups. Office preview is read-only, supports basic Word text/formatting, tables and embedded raster images, and static PowerPoint slide text and images. Complex layout, charts, animations, equations, legacy DOC/PPT and editing are not guaranteed; use Download original for full fidelity. Preview limits: 64 MB Office archives, 128 MB expanded supported parts, 250 slides, 8 MB TXT.
