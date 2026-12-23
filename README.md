@@ -1,4 +1,4 @@
-# StudyOS 0.4.1 — Direct device sync
+# StudyOS 0.4.2 — Two-way cloud backup workflow
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -20,8 +20,8 @@ The database stays at the same address and browser profile, so changing the extr
 - **Video in the document stack:** click Add video in a chapter, paste a YouTube link or ID and name it. Or select the YouTube tool, pick a chapter context, then Open in chapter workspace. Saved video materials open from the Materials Hub just like PDFs. Press Load video to initiate the online player. Select its header to resize/expand/close; PDF-specific controls are disabled for video. Stop video removes the player. Video links and height are saved, not the streaming video or exact playback position.
 - **Storage & sync:** view local counts, binary material size, browser quota estimate and request persistent storage.
 - **Backup and restore:** a portable .studyos file holds all records and the original PDF/image blobs. Restore validates the file, offers a recovery download, asks for confirmation and replaces the current database transactionally.
-- **Offline PWA:** app shell, local PDF engine, fonts and tools are cached after the first successful online load. Your documents remain in IndexedDB. On compatible browsers you can install StudyOS as an app. YouTube requires internet.
-- **Direct device sync:** encrypted local-network transfer with a review, merge/replace choice, and recovery backup. No developer account or cloud server required.
+- **Offline PWA:** app shell, local PDF engine, fonts and tools are cached after the first successful online load. Your documents remain in IndexedDB. On compatible browsers you can install StudyOS as an app. YouTube and cloud file transfer require internet.
+- **Cloud folder backups:** write timestamped backups to a remembered desktop folder, choose older backups or restore latest, and use the Android cloud file picker and upload/share workflow in either direction. No developer account or API credentials needed.
 
 ## 3. Tool library
 
@@ -74,16 +74,15 @@ The loopback address `127.0.0.1` only works on the laptop itself. For an Android
 
 No hosting account has been created or connected in this version. The first visit needs internet; offline use works only after the service worker successfully caches its assets. A hosted domain uses a different database from localhost. Export first, then restore on the new origin. A server is not needed for normal offline use after caching. Before upgrading a hosted version, retain a backup; reload after the new service worker activates.
 
-## 7. Direct device sync (0.4.1)
+## 7. Two-way backup workflow (0.4.2)
 
-1. Connect both devices to the same Wi-Fi and open **Storage & sync** on both.
-2. On device 1, click **Create invitation**, copy the code, and privately transfer the complete text to device 2.
-3. On device 2, paste into the input and click **Accept invitation**. Copy its response back to device 1.
-4. On device 1, paste the response and click **Complete pairing**. Wait for Connected on both.
-5. Click **Send workspace** on the device with your study data. Review the received contents on the other device. Select merge (keep local or incoming conflicting records) or replace, then save the recovery backup and confirm.
-6. The receiving device reloads. To transfer again, pair again.
+**One initial setup on your laptop:** use your existing private Drive or OneDrive desktop sync folder. Create a dedicated StudyOS Backups subfolder, open StudyOS in Chrome or Edge, go to Storage & sync, select Choose backup folder, and choose that subfolder. Grant read/write permission. StudyOS remembers the folder when supported. Your sync app must be running and signed in; confirm its upload finishes before changing devices.
 
-Manual transfer only, up to 256 MB per workspace. Merge keeps device settings and unique records on both devices; it does not propagate deletions and may revive an item deleted on one device. Replace copies the exact snapshot. Both devices must remain open, and network isolation, browser restrictions or different networks may prevent connecting. In that case use the portable backup file, which can be moved through your usual private storage. Do not publish backups or connection codes. No new account or developer API is needed.
+- **Laptop to tablet:** set the device name to Laptop. Back up workspace writes a timestamped file into the chosen folder. Wait for your cloud app to finish uploading. On the tablet select Restore backup and use the Google Drive file picker to choose the newest file. Review its time, source and totals, download the recovery backup, then confirm replacement.
+- **Tablet to laptop:** set the device name to Tablet. Back up workspace prepares a file. If Share prepared backup is available, use it to choose Drive and the same backup folder. Otherwise the file downloads: open Drive, choose Upload, select the downloaded .studyos file, and put it in the same backup folder. Confirm upload finishes. On the laptop select Refresh backups and Restore latest backup or choose the tablet's timestamped version.
+- **Backup history:** desktop folder history is based on timestamped filenames and excludes recovery backups. The tablet uses the Android file picker (the browser cannot automatically enumerate cloud folders there).
+- **Replacement:** restore completely replaces records and files on only the current device. No merge or duplicates. Confirm the correct version; a local recovery download is made first. Keep recovery copies outside active history.
+- This is manual snapshot transfer via your normal cloud service, not live sync. No API setup, public study files, cloud credentials in StudyOS or background upload by StudyOS. If a browser does not permit direct folder access or sharing, use the portable Download/Restore backup workflow. Always check cloud upload completion and free storage.
 
 ## 8. Find each part of the code
 
@@ -108,9 +107,8 @@ Manual transfer only, up to 256 MB per workspace. Merge keeps device settings an
 | components/storage-panel.js | Storage dashboard, backup/restore and cloud controls |
 | storage/database.js | IndexedDB records/files and atomic replacement |
 | storage/backup.js | Binary backup serialization, validation and file download |
-| storage/peer-sync.js | Encrypted local peer connection and bounded binary transfer |
-| storage/sync-merge.js | Validated record merge and conflict handling |
-| components/peer-panel.js | Pairing, review and sync controls |
+| storage/backup-folder.js | Timestamped names, folder access, safe writes and backup history |
+| components/backup-folder-panel.js | Two-way folder and mobile backup controls |
 | manifest.webmanifest, service-worker.js, offline-assets.js | Installable offline app shell |
 | styles/main.css, styles/workspace.css, styles/tools.css, styles/phase4.css | Interface styling |
 | start.py, start-studyos.bat | Windows local server |
@@ -122,4 +120,4 @@ Search numbered section markers with Ctrl+F or Ctrl+Shift+F. No Python libraries
 
 ## 9. Verification and remaining work
 
-Run the maths and binary-backup tests with `node tests/math_test.mjs` and `node tests/backup_test.mjs`. Direct sync protocol and merge test: `node tests/peer_sync_test.mjs`. Browser tests: `tests/smoke.py`, `tests/workspace_smoke.py`, `tests/phase4_smoke.py`, `tests/global_tools_smoke.py`. The Phase 4 test uses a mocked YouTube response; actual video playback depends on YouTube. Actual laptop-to-tablet network testing requires your two devices. Rich/handwritten inline notes, broader PDF annotation editing, continuous background sync and final polishing remain future work.
+Run the maths and binary-backup tests with `node tests/math_test.mjs` and `node tests/backup_test.mjs`. Backup folder test: `node tests/backup_folder_test.mjs`. Browser tests: `tests/smoke.py`, `tests/workspace_smoke.py`, `tests/phase4_smoke.py`, `tests/global_tools_smoke.py`. The Phase 4 test uses a mocked YouTube response; actual video playback depends on YouTube. Actual Android file sharing and real cloud-folder upload require your devices/account. Rich/handwritten inline notes, broader PDF annotation editing, continuous background sync and final polishing remain future work.

@@ -4,10 +4,10 @@ const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
 const HEADER_LIMIT=32*1024*1024;
 const validId=id=>typeof id==="string"&&id.length>0&&id.length<=256;
 const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","highlight","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
-export function encodeSnapshot(snapshot){
+export function encodeSnapshot(snapshot,{device}={}){
   validateSnapshot(snapshot);
   const fileTable=snapshot.files.map(f=>({id:f.id,size:f.blob.size,mime:f.blob.type}));
-  const metadata=encoder.encode(JSON.stringify({format:1,createdAt:new Date().toISOString(),records:snapshot.records,files:fileTable}));
+  const metadata=encoder.encode(JSON.stringify({format:1,createdAt:new Date().toISOString(),...(device?{device:String(device).slice(0,32)}:{}),records:snapshot.records,files:fileTable}));
   if(metadata.byteLength>HEADER_LIMIT)throw new Error("Backup metadata is too large.");
   const header=new Uint8Array(12);header.set(encoder.encode(MAGIC));new DataView(header.buffer).setUint32(8,metadata.byteLength);
   return new Blob([header,metadata,...snapshot.files.map(f=>f.blob)],{type:"application/octet-stream"});
@@ -26,7 +26,7 @@ export async function decodeSnapshot(blob){
     files.push({id:f.id,blob:blob.slice(offset,offset+f.size,f.mime)});offset+=f.size;
   }
   if(offset!==blob.size)throw new Error("Unexpected trailing backup data.");
-  const snapshot={records:meta.records,files};validateSnapshot(snapshot);return snapshot;
+  const snapshot={records:meta.records,files};validateSnapshot(snapshot);return {...snapshot,createdAt:typeof meta.createdAt==="string"?meta.createdAt:null,device:typeof meta.device==="string"?meta.device:null};
 }
 // ===== BACKUP 01. PORTABLE BINARY FORMAT (NO BASE64 FILE INFLATION) — END =====
 

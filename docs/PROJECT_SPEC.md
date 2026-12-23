@@ -6,7 +6,7 @@
 - Browser-first with installable progressive web app shell implemented in 0.4.0; tablet HTTPS hosting requires configuration.
 - Free operation with no recurring charges or automatic billing; use open-source libraries and free services. Any paid service requires explicit user approval.
 - Core offline functionality, local-first data and optional online enhancements.
-- Synchronize subjects, chapters, materials, notes and progress across devices using direct local-network transfers and portable backups. Static HTTPS hosting serves source assets only; no external sync service is required.
+- Synchronize subjects, chapters, materials, notes and progress via private cloud folder snapshots. Both devices can create and restore; a restore fully replaces local workspace data. No developer account is needed.
 - No semester hierarchy; completed subjects may be archived and restored. Archived cloud files still count toward their provider's quota.
 
 ## Approved interface
@@ -51,7 +51,7 @@
 4. PWA, offline cache, backup/export/import, synchronization and storage management.
 5. Final polishing, laptop and tablet verification and performance tests.
 
-Local storage and sync are designed together from the start. Phase 2 uses record-based IndexedDB with stable IDs, timestamps, separately stored binary files, and atomic file/metadata writes. The 0.4.0 release includes adjustable document panes, ten retained tools in a global library, online YouTube panes, offline app-shell caching, portable binary backup and atomic restore, and direct manual peer transfers as of 0.4.1. The dictionary is an offline engineering glossary. Hosted deployment and real device pairing should be checked on the user’s devices. Automatic background sync/merging, rich notes, inline handwriting, broader annotation tools and final polish remain planned.
+Local storage and sync are designed together from the start. Phase 2 uses record-based IndexedDB with stable IDs, timestamps, separately stored binary files, and atomic file/metadata writes. The 0.4.0 release includes adjustable document panes, ten retained tools in a global library, online YouTube panes, offline app-shell caching, portable binary backup and atomic restore, and private cloud folder snapshots as of 0.4.2. The dictionary is an offline engineering glossary. Actual cloud-folder uploads and Android sharing must be checked on the user’s devices. Automatic background sync/merging, rich notes, inline handwriting, broader annotation tools and final polish remain planned.
 
 ## Coding and change management
 

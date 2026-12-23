@@ -1,13 +1,14 @@
 // ===== STORAGE 01. STORAGE STATUS AND PORTABLE BACKUP UI — START =====
 import { readSnapshot } from "../storage/database.js";
 import { encodeSnapshot,decodeSnapshot,downloadBackup,summarize,formatBytes } from "../storage/backup.js";
-import { renderPeerPanel } from "./peer-panel.js";
+import { renderBackupFolder } from "./backup-folder-panel.js";
+import { backupName } from "../storage/backup-folder.js";
 import { escapeHTML as e,confirmAction,toast } from "./ui.js";
 export function renderStorage(root,api){
   root.innerHTML=`<div class="storage-page"><div><h1>Storage & sync</h1><p class="muted">Keep your personal workspace portable and protected.</p></div>
   <section class="panel"><h2>Local storage</h2><div class="storage-stats" id="storage-stats">Calculating…</div><p id="storage-quota" class="muted small"></p><progress id="storage-meter" max="100" value="0" hidden></progress><div class="storage-actions"><button class="button secondary" id="protect-storage">Request persistent storage</button><button class="button secondary" id="offline-status">Check offline readiness</button></div><p class="muted small" id="offline-message"></p></section>
   <section class="panel"><h2>Backup & restore</h2><p class="muted small">A .studyos backup contains all saved subjects, chapters, PDFs, images, notes, answers, tools and settings. Keep backups outside this browser.</p><div class="storage-actions"><button class="button primary" id="export-backup">Export workspace</button><button class="button secondary" id="import-backup">Restore backup</button></div><input id="backup-file" type="file" accept=".studyos,application/octet-stream" hidden><p id="backup-status" class="muted small" role="status"></p></section>
-  <section class="panel" id="peer-panel"></section></div>`;
+  <section class="panel" id="cloud-backup-panel"></section></div>`;
   const view=root.querySelector(".storage-page"),q=id=>view.querySelector("#"+id);
   let busy=false;
   const run=async(fn,status=q("backup-status"))=>{
@@ -29,8 +30,10 @@ export function renderStorage(root,api){
   // local recovery copy. The final replacement is a single IndexedDB transaction.
   async function restore(blob){
     const next=await decodeSnapshot(blob),summary=summarize(next);
-    if(!await confirmAction("Restore workspace?","This replaces this device’s workspace with "+summary.subjects+" subjects, "+summary.chapters+" chapters and "+summary.materials+" materials. A recovery backup of the current workspace will download first. It does not change other devices.","Prepare recovery backup"))return;
-    downloadBackup(encodeSnapshot(await snapshot()),"StudyOS-before-restore.studyos");
+    const stamp=next.createdAt&&Number.isFinite(new Date(next.createdAt).valueOf())?new Date(next.createdAt).toLocaleString():"Unknown date";
+    const source=next.device||"Unknown device";
+    if(!await confirmAction("Restore workspace?","Backup: "+stamp+" · "+source+". This replaces ALL this device’s existing data (including newer changes) with "+summary.subjects+" subjects, "+summary.chapters+" chapters and "+summary.materials+" materials. A recovery backup of the current workspace will download first. It does not change other devices.","Prepare recovery backup"))return;
+    downloadBackup(encodeSnapshot(await snapshot()),backupName("This-device",new Date(),globalThis.crypto.randomUUID().slice(0,8),true));
     if(!await confirmAction("Confirm replacement","Make sure the recovery backup has downloaded and other StudyOS tabs are closed. Restore replaces current local data (not a merge).","Restore now"))return;
     await api.replace(next);
   }
@@ -38,9 +41,8 @@ export function renderStorage(root,api){
   q("backup-file").onchange=()=>{const input=q("backup-file"),file=input.files[0];input.value="";if(file)run(()=>restore(file));};
   // ===== STORAGE 01. STORAGE STATUS AND PORTABLE BACKUP UI — END =====
 
-  // ===== STORAGE 02. DIRECT NETWORK SYNC — START =====
-  const dispose=renderPeerPanel(q("peer-panel"),{...api,snapshot});
+  // ===== STORAGE 02. TWO-WAY CLOUD BACKUP CONTROLS — START =====
+  renderBackupFolder(q("cloud-backup-panel"),{snapshot,restore:blob=>run(()=>restore(blob))});
   stats().catch(err=>{q("storage-quota").textContent=err.message;});
-  return dispose;
-  // ===== STORAGE 02. DIRECT NETWORK SYNC — END =====
+  // ===== STORAGE 02. TWO-WAY CLOUD BACKUP CONTROLS — END =====
 }

@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.4.2 — Two-way cloud backup workflow
+- Replaced failed direct peer pairing with timestamped private folder backups and mobile share/download.
+- Remember the desktop folder; browse history, restore latest or select an older version.
+- Include device name and backup time; complete atomic replacement, with recovery download.
+- Added backup folder tests and duplicate-prevention integration checks. No external OAuth or background sync.
+
 ## 0.4.1 — Direct device sync
-- Added encrypted same-network WebRTC manual transfers using private pairing codes, no external servers.
-- Added incoming review, merge conflict preferences, exact replacement and recovery backup.
-- Replaced the unconfigured OAuth integration with local sync. Portable backup transfer remains available.
-- Updated offline cache inventory and added protocol/merge tests.
+- Implemented direct local-network transfers; actual laptop/tablet pairing failed in user testing.
+- Superseded by the cloud folder workflow.
 
 ## 0.4.0 — Global tools, stacked video and portable storage
 

@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Private workspace backups must never be committed.
+*.studyos
+*.studyos.zip
+.env
