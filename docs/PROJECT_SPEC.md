@@ -63,3 +63,9 @@ Local storage and sync are designed together from the start. Phase 2 uses record
 - Test both the changed feature and relevant existing functionality. State clearly which features are implemented, which are placeholders and any remaining limitations.
 - Never silently lose data; surface failed saves and preserve recovery options. Use a non-destructive route for archiving, and explicit confirmation for permanent deletion.
 - Prefer the balanced coding model and avoid large repeated full-code generations. Suggest a model switch only when materially helpful.
+
+## 0.5.0 and following phases
+- Universal local reading: PDF, DOCX, PPTX, TXT, images and video; Office is read-only.
+- Type filters in former search row; PDF search in document tools.
+- Answer bank supports binary image attachments with backup and cascade deletion.
+- Further approved work: advanced PDF tools and rendering optimization, syllabus completion tracker, revision reminders, study activity statistics, customizable dashboard widgets, exam countdown, recently opened materials, light/dark theme, smooth animations. Separate handwritten notes and Office editing deferred.

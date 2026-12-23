@@ -1,4 +1,4 @@
-# StudyOS 0.4.2 — Two-way cloud backup workflow
+# StudyOS 0.5.0 — Universal reading workspace and answer images
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,12 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 0.5.0
+- Read DOCX, PPTX and TXT alongside PDFs, raster images and YouTube videos. The original files are kept locally and included in backups. Office preview is read-only, supports basic Word text/formatting, tables and embedded raster images, and static PowerPoint slide text and images. Complex layout, charts, animations, equations, legacy DOC/PPT and editing are not guaranteed; use Download original for full fidelity. Preview limits: 64 MB Office archives, 128 MB expanded supported parts, 250 slides, 8 MB TXT.
+- The document-type filter bar occupies the former PDF search row. PDF text search is now part of the document toolbar; All preserves the fully stacked workspace.
+- Attach up to eight raster images to each answer (20 MB per image). Image-only answers are supported; deleting an answer, material or chapter also removes its attached images.
+- The service worker caches the offline readers. Update both devices before restoring a backup containing new formats or answer images; older versions cannot read those new records.
 
 ## 2. What's new in 0.4.0
 
@@ -94,6 +100,9 @@ No hosting account has been created or connected in this version. The first visi
 | components/dashboard.js | Dashboard, clock, activity, tasks |
 | components/chapters.js | Subject chapter hub and archive |
 | components/workspace.js | Chapter workspace, selection and expand/restore |
+| components/office-reader.js | Local DOCX, PPTX and TXT read-only parsing |
+| components/office-pane.js | Universal document viewer controls |
+| storage/material-types.js | Shared upload and backup MIME rules |
 | components/document-viewer.js | PDF/image rendering, individual scroll, annotations |
 | components/video-pane.js | Embedded YouTube document pane |
 | components/materials.js | Material gallery, uploads and links |

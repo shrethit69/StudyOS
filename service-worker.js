@@ -1,7 +1,7 @@
 // ===== OFFLINE 01. VERSIONED LOCAL APP SHELL — START =====
 // Generated asset inventory includes the PDF worker, fonts, CMaps and KaTeX.
 // Never cache external video, authentication or cloud responses.
-const CACHE="studyos-shell-v0.4.2";
+const CACHE="studyos-shell-v0.5.0";
 importScripts("./offline-assets.js");
 const scope=new URL(self.registration.scope);
 const urls=new Set(OFFLINE_ASSETS.map(path=>new URL(path,scope).href));

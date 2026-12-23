@@ -160,3 +160,33 @@
 }
 @media(prefers-reduced-motion:reduce){#document-stack{scroll-behavior:auto}}
 /* ===== WS CSS 07. RESPONSIVE WORKSPACE — END ===== */
+
+/* ===== OFFICE CSS 01. UNIVERSAL DOCUMENT TYPE FILTER AND READERS — START ===== */
+.document-type-filters{display:flex;flex-wrap:wrap;gap:5px;align-items:center;flex:none}
+.document-search.toolbar-group{flex:1 1 230px}
+.document-search.toolbar-group input{max-width:230px;min-width:95px}
+.office-hint{padding:5px 10px;color:var(--muted);font-size:.74rem;border-bottom:1px solid var(--line)}
+.office-scroll{position:relative;padding:10px}
+.office-document-body{position:relative;display:grid;gap:12px;margin:0 auto;min-width:0;container-type:inline-size}
+.office-page{box-sizing:border-box;background:#f9fafc;color:#172235;border-radius:5px;padding:clamp(12px,3cqw,32px);overflow-wrap:anywhere;line-height:1.55}
+.word-page p{margin:0 0 .5em}
+.word-page h1,.word-page h2,.word-page h3,.word-page h4{margin:.7em 0 .3em;color:#172235}
+.office-page img{max-width:100%;height:auto;object-fit:contain}
+.office-table-wrap{max-width:100%;overflow:auto}
+.office-page table{border-collapse:collapse;width:100%;margin:.5em 0}
+.office-page td{border:1px solid #a7b3c3;padding:6px;vertical-align:top}
+.text-page{white-space:pre-wrap;font-family:monospace}
+.ppt-page{padding:8px}
+.office-slide-label{font-size:.78rem;color:#41506a;padding:2px 4px}
+.office-slide{position:relative;container-type:inline-size;overflow:hidden;background:#fff;border:1px solid #cbd4e0;min-height:100px}
+.office-shape{padding:2px 4px;overflow:hidden;font-size:clamp(10px,3.2cqw,28px);line-height:1.25;white-space:pre-wrap}
+.office-shape img{width:100%;height:100%;object-fit:contain}
+.office-shape-flow{position:relative;margin:5px}
+.answer-saved-images,.answer-image-drafts{display:grid;gap:8px}
+.answer-saved-images img,.answer-image-draft img{max-width:100%;max-height:450px;object-fit:contain;border-radius:7px;display:block;background:#f9fafb}
+.answer-image-draft{display:grid;gap:4px;overflow-wrap:anywhere;font-size:.76rem}
+.answer-image-draft img{max-height:150px}
+.answer-form input[type=file]{max-width:100%;min-width:0;font-size:.8rem}
+.answer-image-draft button{justify-self:start}
+@media(max-width:700px){.document-search.toolbar-group{flex-basis:100%}.document-search.toolbar-group input{max-width:none}}
+/* ===== OFFICE CSS 01. UNIVERSAL DOCUMENT TYPE FILTER AND READERS — END ===== */

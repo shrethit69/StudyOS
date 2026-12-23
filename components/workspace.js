@@ -7,6 +7,8 @@ import { MaterialsHub } from "./materials.js";
 import { VideoPane } from "./video-pane.js";
 import { parseYouTubeId } from "../tools/reference.js";
 import { askName } from "./ui.js";
+import { OfficePane } from "./office-pane.js";
+import { OPEN_KINDS } from "../storage/material-types.js";
 import { AnswerBank } from "./answer-bank.js";
 
 const viewerId=id=>"view:"+id;
@@ -33,8 +35,9 @@ function layoutHTML(subject,chapter){
           <div class="toolbar-group"><button type="button" class="filter-button" data-tool="fit-width" disabled>Fit width</button><button type="button" class="filter-button" data-tool="fit-page" disabled>Fit page</button></div>
           <div class="toolbar-group page-tools"><button type="button" class="icon-button" data-tool="prev" aria-label="Previous page" title="Previous page" disabled>‹</button><input id="page-input" aria-label="Page number" type="number" min="1" value="1" disabled><span id="page-total" class="muted small">/ —</span><button type="button" class="icon-button" data-tool="next" aria-label="Next page" title="Next page" disabled>›</button><button type="button" class="filter-button" data-tool="jump" disabled>Go</button></div>
           <div class="toolbar-group">${tool("highlight","Highlight selected text","highlighter")}<button type="button" class="filter-button" data-tool="clear-highlights" disabled>Clear marks</button></div>
+          <div class="document-search toolbar-group"><input type="search" id="pdf-search" aria-label="Search PDF text" placeholder="Find PDF text…" disabled><button type="button" class="filter-button" data-tool="search" disabled>Find</button><button type="button" class="icon-button" data-tool="search-prev" aria-label="Previous search result" disabled>‹</button><button type="button" class="icon-button" data-tool="search-next" aria-label="Next search result" disabled>›</button><span id="search-status" class="muted small" role="status"></span></div>
         </div>
-        <div class="document-search"><input type="search" id="pdf-search" aria-label="Search PDF text" placeholder="Find text in selected PDF…" disabled><button type="button" class="filter-button" data-tool="search" disabled>Find</button><button type="button" class="icon-button" data-tool="search-prev" aria-label="Previous search result" disabled>‹</button><button type="button" class="icon-button" data-tool="search-next" aria-label="Next search result" disabled>›</button><span id="search-status" class="muted small" role="status"></span></div>
+        <div class="document-type-filters" role="group" aria-label="Open document types">${[["all","All"],["pdf","PDF"],["word","Word"],["ppt","PowerPoint"],["text","Text"],["image","Images"],["video","Videos"]].map(([key,label])=>`<button class="filter-button" type="button" data-doc-filter="${key}" aria-pressed="${key==="all"}">${label}</button>`).join("")}</div>
         <div id="document-stack" aria-label="Open documents"></div>
       </section>
       <div id="workspace-utilities">
@@ -51,7 +54,7 @@ function layoutHTML(subject,chapter){
 export class ChapterWorkspace {
   constructor(root, subject, chapter, api) {
     this.root=root;this.chapter=chapter;this.id=chapter.id;this.api=api;
-    this.panes=new Map();this.disposed=false;this.expanded=null;this.stackBeforeExpand=0;
+    this.panes=new Map();this.docFilter="all";this.disposed=false;this.expanded=null;this.stackBeforeExpand=0;
     const base={id:"workspace:"+this.id,type:"workspace",chapterId:this.id,openIds:[],activeId:null,split:70,materialView:"grid",stackScroll:0};
     this.prefs={...base,...api.get(base.id)};
     root.innerHTML=layoutHTML(subject,chapter);
@@ -79,13 +82,13 @@ export class ChapterWorkspace {
     this.bindEvents();
     for(const id of this.prefs.openIds){
       const material=api.get(id);
-      if(material?.type==="material"&&material.chapterId===this.id&&["pdf","image","video"].includes(material.kind))this.addPane(material);
+      if(material?.type==="material"&&material.chapterId===this.id&&OPEN_KINDS.includes(material.kind))this.addPane(material);
     }
     const openIds=[...this.panes.keys()];
     this.prefs.openIds=openIds;
     this.prefs.activeId=openIds.includes(this.prefs.activeId)?this.prefs.activeId:openIds[0]||null;
     this.select(this.prefs.activeId,false);
-    this.renderEmpty();
+    this.applyFilter();
     requestAnimationFrame(()=>{if(!this.disposed)this.stack.scrollTop=this.prefs.stackScroll||0;});
   }
   updatePrefs(fields) {
@@ -96,8 +99,8 @@ export class ChapterWorkspace {
   activePane(){return this.panes.get(this.prefs.activeId)||null;}
   renderEmpty(){
     this.stack.querySelector(".document-empty")?.remove();
-    if(!this.panes.size){
-      this.stack.innerHTML=`<div class="document-empty"><div class="empty-icon">${icon("file",36)}</div><h3>No documents open</h3><p class="muted">Open PDFs, images or YouTube videos from your chapter's Materials Hub.</p><button id="empty-open-materials" class="button primary" type="button">${icon("folder",17)} Open Materials</button></div>`;
+    if(![...this.panes.values()].some(p=>!p.root.hidden)){
+      this.stack.insertAdjacentHTML("beforeend",`<div class="document-empty"><div class="empty-icon">${icon("file",36)}</div><h3>No documents open</h3><p class="muted">Open supported files from your chapter’s Materials Hub or change the file type filter.</p><button id="empty-open-materials" class="button primary" type="button">${icon("folder",17)} Open Materials</button></div>`);
       this.stack.querySelector("#empty-open-materials").addEventListener("click",()=>this.showMaterials());
     }
   }
@@ -106,7 +109,7 @@ export class ChapterWorkspace {
     this.stack.querySelector(".document-empty")?.remove();
     const id=material.id;
     const saved=this.api.get(viewerId(id));
-    const Pane=material.kind==="video"?VideoPane:DocumentPane;
+    const Pane=material.kind==="video"?VideoPane:["word","ppt","text"].includes(material.kind)?OfficePane:DocumentPane;
     const pane=new Pane(material,{...DEFAULT_VIEW,...saved?.state},{
       select:()=>this.select(id),expand:()=>this.toggleExpand("doc:"+id),close:()=>this.closePane(id),
       save:state=>this.saveViewer(id,state),update:()=>{if(this.prefs.activeId===id)this.updateToolbar();},
@@ -136,8 +139,10 @@ export class ChapterWorkspace {
     if(this.disposed)return;
     if(this.expanded)this.toggleExpand(this.expanded);
     this.hideMaterials();
+    if(this.docFilter!=="all"&&this.docFilter!==material.kind)this.docFilter="all";
     const pane=this.addPane(material);
     this.select(material.id,false);
+    this.applyFilter();
     this.updatePrefs({openIds:[...this.panes.keys()],activeId:material.id});
     pane.root.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
@@ -153,8 +158,8 @@ export class ChapterWorkspace {
     const pane=this.panes.get(id);if(!pane)return;
     if(this.expanded==="doc:"+id)this.toggleExpand(this.expanded);
     this.paneObserver.unobserve(pane.root);pane.destroy({save});this.panes.delete(id);
-    if(this.prefs.activeId===id)this.select(this.panes.keys().next().value||null,false);
-    this.renderEmpty();
+    if(this.prefs.activeId===id)this.select(null,false);
+    this.applyFilter();
     if(persist)this.updatePrefs({openIds:[...this.panes.keys()],activeId:this.prefs.activeId});
   }
   renameMaterial(material){this.panes.get(material.id)?.rename(material);this.answers.refreshName(material);this.updateToolbar();}
@@ -164,10 +169,11 @@ export class ChapterWorkspace {
     const wasOpen=this.panes.has(id);
     this.deleting=id;
     this.closePane(id,{save:false,persist:false});
+    const images=this.api.all("answer-image").filter(r=>r.materialId===id).map(r=>r.id);
     const related=[...this.api.all("answer"),...this.api.all("highlight")].filter(r=>r.materialId===id).map(r=>r.id);
     const updated=updateRecord(this.prefs,{openIds:[...this.panes.keys()],activeId:this.prefs.activeId});
     try{
-      await this.api.commit({put:[updated],remove:[id,viewerId(id),...related],removeFiles:[id]});
+      await this.api.commit({put:[updated],remove:[id,viewerId(id),...related,...images],removeFiles:[id,...images]});
       this.prefs=updated;this.answers.forget(id);
       toast("Material deleted");
     }catch(error){
@@ -207,7 +213,7 @@ export class ChapterWorkspace {
     this.root.querySelector("#notes-panel").hidden=this.expanded==="answers";
     this.root.querySelector("#answer-panel").hidden=this.expanded==="notes";
     for(const [id,pane] of this.panes){
-      pane.root.hidden=!!documentExpanded&&this.expanded!=="doc:"+id;
+      pane.root.hidden=!!documentExpanded&&this.expanded!=="doc:"+id||(!documentExpanded&&this.docFilter!=="all"&&pane.material.kind!==this.docFilter);
       pane.setExpanded(this.expanded==="doc:"+id);
     }
     for(const [id,name] of [["notes","notes panel"],["answers","answer bank"]]){
@@ -220,10 +226,18 @@ export class ChapterWorkspace {
     else if(!this.expanded)requestAnimationFrame(()=>{if(!this.disposed)this.stack.scrollTop=this.stackBeforeExpand;});
     this.updateToolbar();
   }
+  // Filter only the visible panes; all open material state remains saved.
+  applyFilter(){
+    for(const btn of this.root.querySelectorAll("[data-doc-filter]"))btn.setAttribute("aria-pressed",String(btn.dataset.docFilter===this.docFilter));
+    for(const [id,pane] of this.panes)pane.root.hidden=this.expanded?.startsWith("doc:")?this.expanded!=="doc:"+id:this.docFilter!=="all"&&pane.material.kind!==this.docFilter;
+    if(!this.activePane()||this.activePane().root.hidden)this.select([...this.panes].find(([,p])=>!p.root.hidden)?.[0]||null,false);
+    this.renderEmpty();
+  }
   updateToolbar(){
     if(this.disposed)return;
     const pane=this.activePane();
     const ready=!!pane?.ready;const pdf=ready&&pane.material.kind==="pdf";
+    const office=ready&&["word","ppt","text"].includes(pane.material.kind);
     const height=pane?.state.paneHeight||100;
     this.paneHeight.disabled=!pane||!!this.expanded;
     if(document.activeElement!==this.paneHeight)this.paneHeight.value=String(height);
@@ -232,7 +246,7 @@ export class ChapterWorkspace {
     label.textContent=pane?.material.name||"No document selected";label.title=label.textContent;
     this.root.querySelector("#zoom-label").textContent=ready?Math.round(pane.actualScale*100)+"%":"—";
     const input=this.root.querySelector("#page-input");
-    input.disabled=!ready;input.max=pane?.count||1;
+    input.disabled=!ready||(office&&pane.material.kind!=="ppt");input.max=pane?.count||1;
     if(document.activeElement!==input)input.value=String(pane?.state.page||1);
     this.root.querySelector("#page-total").textContent="/ "+(pane?.count||"—");
     this.root.querySelector("#pdf-search").disabled=!pdf;
@@ -240,7 +254,8 @@ export class ChapterWorkspace {
     this.root.querySelector("#search-status").textContent=result?.status||"";
     for(const button of this.root.querySelectorAll("[data-tool]")){
       const action=button.dataset.tool;
-      button.disabled=!ready||
+      button.disabled=!ready||(office&&["rotate","fit-page"].includes(action))||
+        (office&&pane.material.kind!=="ppt"&&["prev","next","jump"].includes(action))||
         (["search","search-prev","search-next","highlight","clear-highlights"].includes(action)&&!pdf)||
         (["search-prev","search-next"].includes(action)&&!result?.pages.length)||
         (action==="prev"&&pane.state.page<=1)||(action==="next"&&pane.state.page>=pane.count);
@@ -289,6 +304,7 @@ export class ChapterWorkspace {
     });
     this.paneHeight.addEventListener("change",event=>this.activePane()?.setPaneHeight(event.target.value,true));
     this.content.addEventListener("click",event=>{
+      const filter=event.target.closest("[data-doc-filter]");if(filter){if(this.expanded)this.toggleExpand(this.expanded);this.docFilter=filter.dataset.docFilter;this.applyFilter();return;}
       const tool=event.target.closest("[data-tool]");if(tool&&!tool.disabled)this.toolbarAction(tool.dataset.tool);
     });
     this.content.querySelector('[data-tool="highlight"]').addEventListener("pointerdown",event=>event.preventDefault());

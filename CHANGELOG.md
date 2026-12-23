@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Universal reading workspace and answer images
+- Added local read-only DOCX, PPTX and TXT previews and original-file download; no external conversion service.
+- Added open-document type filters in the old search row, moving PDF search into the tool bar.
+- Added multiple binary image attachments to document-specific answers and full backup/restore, edit, deletion and cascade support.
+- Bundled fflate (MIT) for local OOXML reading; cached offline.
+- Added browser tests with real generated Office files and backup restoration. Advanced Office layouts remain approximate.
+
 ## 0.4.2 — Two-way cloud backup workflow
 - Replaced failed direct peer pairing with timestamped private folder backups and mobile share/download.
 - Remember the desktop folder; browse history, restore latest or select an older version.

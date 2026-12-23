@@ -1,9 +1,10 @@
+import {BINARY_KINDS,materialMime,imageMime} from "./material-types.js";
 // ===== BACKUP 01. PORTABLE BINARY FORMAT (NO BASE64 FILE INFLATION) — START =====
 const MAGIC="STUDYOS1";
 const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
 const HEADER_LIMIT=32*1024*1024;
 const validId=id=>typeof id==="string"&&id.length>0&&id.length<=256;
-const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","highlight","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
+const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
 export function encodeSnapshot(snapshot,{device}={}){
   validateSnapshot(snapshot);
   const fileTable=snapshot.files.map(f=>({id:f.id,size:f.blob.size,mime:f.blob.type}));
@@ -48,19 +49,23 @@ export function validateSnapshot({records,files}){
   }
   for(const f of files){
     if(!f||!validId(f.id)||blobs.has(f.id)||!(f.blob instanceof Blob)||!f.blob.size)throw new Error("Invalid or duplicate material file.");
-    const m=ids.get(f.id);if(!m||m.type!=="material"||!["pdf","image"].includes(m.kind)||f.blob.size!==m.size||f.blob.type!==m.mime)throw new Error("File metadata does not match its material.");
-    if(m.kind==="pdf"&&m.mime!=="application/pdf"||m.kind==="image"&&!/^image\/(png|jpeg|webp|gif|bmp|avif)$/.test(m.mime))throw new Error("Unsupported material file type.");
+    const m=ids.get(f.id);if(!m||!(m.type==="material"&&BINARY_KINDS.includes(m.kind)||m.type==="answer-image")||f.blob.size!==m.size||f.blob.type!==m.mime)throw new Error("File metadata does not match its material.");
+    if(m.type==="answer-image"?!imageMime(m.mime):!materialMime(m.kind,m.mime))throw new Error("Unsupported material file type.");
     blobs.set(f.id,f.blob);
   }
   for(const r of records){
     if(r.type==="chapter"&&ids.get(r.subjectId)?.type!=="subject")throw new Error("A chapter is missing its subject.");
     if(r.chapterId&&r.chapterId!=="personal"&&ids.get(r.chapterId)?.type!=="chapter")throw new Error("A record is missing its chapter.");
     if(r.type==="material"){
-      if(["pdf","image"].includes(r.kind)&&!blobs.has(r.id))throw new Error("A material file is missing.");
-      if(!["pdf","image","video","link"].includes(r.kind))throw new Error("Unknown material type.");
+      if(BINARY_KINDS.includes(r.kind)&&!blobs.has(r.id))throw new Error("A material file is missing.");
+      if(![...BINARY_KINDS,"video","link"].includes(r.kind))throw new Error("Unknown material type.");
       if(["video","link"].includes(r.kind)){let url;try{url=new URL(r.url);}catch{throw new Error("Invalid saved link.");}if(!["http:","https:"].includes(url.protocol)||url.username||url.password)throw new Error("Invalid saved link.");}
     }
-    if(["viewer","answer","highlight"].includes(r.type)&&ids.get(r.materialId)?.type!=="material")throw new Error("A document record is missing its material.");
+    if(r.type==="answer-image"){
+      const parent=ids.get(r.answerId);
+      if(parent?.type!=="answer"||parent.materialId!==r.materialId||parent.chapterId!==r.chapterId||!blobs.has(r.id))throw new Error("An answer image is missing its answer or file.");
+    }
+    if(["viewer","answer","answer-image","highlight"].includes(r.type)&&ids.get(r.materialId)?.type!=="material")throw new Error("A document record is missing its material.");
   }
   return true;
 }

@@ -3,15 +3,8 @@ import { createRecord, updateRecord, readMaterialFile } from "../storage/databas
 import { escapeHTML as e, askName, confirmAction, toast } from "./ui.js";
 import { icon } from "./icons.js";
 
-const icons={pdf:"file",image:"image",video:"video",link:"link"};
-const labels={pdf:"PDF",image:"Image",video:"Video",link:"Link"};
-const imageTypes={"png":"image/png","jpg":"image/jpeg","jpeg":"image/jpeg","webp":"image/webp","gif":"image/gif","bmp":"image/bmp","avif":"image/avif"};
-function fileKind(file) {
-  const ext=file.name.split(".").pop().toLowerCase();
-  if(file.type==="application/pdf"||ext==="pdf")return {kind:"pdf",mime:"application/pdf"};
-  if(Object.values(imageTypes).includes(file.type)||imageTypes[ext])return {kind:"image",mime:Object.values(imageTypes).includes(file.type)?file.type:imageTypes[ext]};
-  return null;
-}
+import {identifyFile,BINARY_KINDS,TYPE_LABELS as labels} from "../storage/material-types.js";
+const icons={pdf:"file",image:"image",word:"file",ppt:"file",text:"file",video:"video",link:"link"};
 function formatSize(size) {
   if(size>=1024*1024)return (size/1024/1024).toFixed(1)+" MB";
   if(size>=1024)return Math.round(size/1024)+" KB";
@@ -39,7 +32,7 @@ export class MaterialsHub {
           <button type="button" class="button secondary" data-material-action="back">${icon("back",16)} Workspace</button>
         </div>
       </div>
-      <input id="material-upload" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.pdf" multiple hidden>
+      <input id="material-upload" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,.pdf,.docx,.pptx,.txt" multiple hidden>
       <form id="material-link-form" class="material-link-form" hidden>
         <h3>Add a video or website</h3>
         <label for="material-link-name">Name</label><input id="material-link-name" placeholder="e.g. Pelton wheel lecture" maxlength="150" required>
@@ -49,14 +42,14 @@ export class MaterialsHub {
       <div class="material-filters">
         <input id="material-search" type="search" placeholder="Search chapter materials…" aria-label="Search materials">
         <div class="material-filter-buttons" role="group" aria-label="File type">
-          ${[["all","All"],["pdf","PDFs"],["image","Images"],["video","Videos"],["link","Links"],["favourite","Favourites"]].map(([key,label])=>`<button type="button" class="filter-button" data-material-filter="${key}">${label}</button>`).join("")}
+          ${[["all","All"],["pdf","PDFs"],["word","Word"],["ppt","PowerPoint"],["text","Text"],["image","Images"],["video","Videos"],["link","Links"],["favourite","Favourites"]].map(([key,label])=>`<button type="button" class="filter-button" data-material-filter="${key}">${label}</button>`).join("")}
         </div>
         <div class="material-view-buttons" role="group" aria-label="View">
           <button type="button" class="filter-button" data-material-view="grid">Grid</button>
           <button type="button" class="filter-button" data-material-view="list">List</button>
         </div>
       </div>
-      <div id="material-drop" class="material-drop">Drop PDF files or images here</div>
+      <div id="material-drop" class="material-drop">Drop PDFs, Word, PowerPoint, text files or images here</div>
       <p id="material-status" class="muted small" role="status"></p>
       <div id="material-grid"></div>
     </section>`;
@@ -123,7 +116,7 @@ export class MaterialsHub {
     this.busy=true;this.message("Saving materials…");
     const records=[],blobs=[],skipped=[];
     for(const file of files){
-      const info=fileKind(file);
+      const info=identifyFile(file);
       if(!info||!file.size){skipped.push(file.name);continue;}
       const record=createRecord("material",{chapterId:this.chapterId,name:file.name,kind:info.kind,mime:info.mime,size:file.size,favourite:false});
       records.push(record);blobs.push({id:record.id,blob:file.slice(0,file.size,info.mime)});
@@ -137,7 +130,7 @@ export class MaterialsHub {
       if(!this.disposed){
         this.filter="all";this.query="";this.host.querySelector("#material-search").value="";
         this.render();this.message(`${records.length} file(s) saved.${skipped.length?" Skipped unsupported or empty files: "+skipped.join(", "):""}`);
-        if(skipped.length)toast("Some files were skipped. Only PDF and supported raster images can be uploaded.",true);
+        if(skipped.length)toast("Some files were skipped. Supported files: PDF, DOCX, PPTX, TXT and raster images.",true);
       }
     }catch(error){
       this.message("No files saved. Local storage may be full or unavailable.");
@@ -173,7 +166,7 @@ export class MaterialsHub {
     for(const button of this.host.querySelectorAll("[data-material-view]"))button.setAttribute("aria-pressed",String(button.dataset.materialView===this.view));
     this.grid.className=this.view==="list"?"material-list":"material-grid";
     this.grid.innerHTML=items.map(m=>{
-      const isFile=m.kind==="pdf"||m.kind==="image";
+      const isFile=BINARY_KINDS.includes(m.kind);
       const canOpen=isFile||m.kind==="video";
       let external="";
       if(!isFile){try{external=safeURL(m.url).href;}catch{}}
@@ -187,7 +180,7 @@ export class MaterialsHub {
           <button class="icon-button" type="button" data-material-action="delete" data-id="${e(m.id)}" aria-label="Delete ${e(m.name)}" title="Delete">${icon("trash",17)}</button>
         </div>
       </article>`;
-    }).join("")||'<div class="empty-card"><h3>No matching materials</h3><p class="muted">Upload PDFs or images, or add a website link.</p></div>';
+    }).join("")||'<div class="empty-card"><h3>No matching materials</h3><p class="muted">Upload documents or images, or add a website link.</p></div>';
     // Load thumbnails individually without converting entire documents to base64.
     for(const material of items.filter(m=>m.kind==="image")){
       readMaterialFile(material.id).then(blob=>{

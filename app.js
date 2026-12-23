@@ -121,7 +121,7 @@ const duplicate=(type,name,ignore,subjectId)=>all(type).some(r=>r.id!==ignore&&(
 function chapterDependencies(chapterIds) {
   const ids=new Set(chapterIds);
   const descendants=[...records.values()].filter(r=>r.type!=="chapter"&&ids.has(r.chapterId));
-  return {remove:descendants.map(r=>r.id),removeFiles:descendants.filter(r=>r.type==="material").map(r=>r.id)};
+  return {remove:descendants.map(r=>r.id),removeFiles:descendants.filter(r=>["material","answer-image"].includes(r.type)).map(r=>r.id)};
 }
 async function subjectAction(action,id) {
   const subject=records.get(id);
