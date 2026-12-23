@@ -1,4 +1,4 @@
-# StudyOS 0.8.0 — Study planning and dashboard
+# StudyOS 0.9.0 — Appearance and visual customization
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,14 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 0.9.0
+- Open **Customize** in the sidebar for live appearance controls: eight built-in palettes, custom colors, solid or gradient backgrounds, glass/solid/outline panels, transparency, corner radius, system fonts and density.
+- Optional personal wallpaper and subject cover image uploads are resized and compressed locally (400 KiB and 160 KiB respectively). Built-in covers and wallpapers are CSS-generated; no additional downloaded assets or paid services.
+- Customize each subject's icon, color and cover; choose sidebar position/width and digital, analog or minimal clock. Dashboard widgets have visibility, order and width/height presets, rather than unrestricted drag resizing.
+- Motion intensity, heavy glass blur/3D hover, animated wallpaper and synthesized interface sounds are configurable. Heavy effects, animated wallpaper and sounds are off initially; system reduced-motion preferences are respected. Original document content is unchanged.
+- Appearance settings, subject styles and optional photos are local, offline-ready and included in workspace backups. Update both devices before exchanging backups using these new records. Reset appearance returns interface settings to defaults without deleting subject styles, uploaded images or study data.
+- Code: `storage/appearance-model.js` (defaults, validation and palettes), `components/appearance-runtime.js` (theme application and image processing), `components/appearance-hub.js` (controls), `styles/appearance.css` (visual styling).
 
 ## New in 0.8.0 (combined 0.7 + 0.8)
 - Chapter progress (Not started, Studying, Complete) in each subject and chapter; syllabus completion percentages on subject cards and dashboard. Only chapters explicitly marked Complete count toward completion.

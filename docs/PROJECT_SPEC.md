@@ -80,3 +80,11 @@ Local storage and sync are designed together from the start. Phase 2 uses record
 - Track chapter status manually and use explicit completion for syllabus progress. Reuse revision records across dashboard and tools. Add subject-linked exam dates, countdown and past exams. In-app reminders, not background push.
 - Timer-based recorded study time, distinct from chapter openings; 7/30-day chart and subject breakdown. Recent material history from deliberate opens/selections; retain widget choices, add optional new widgets, order and reset controls.
 - Backup, offline and cascade deletion cover all new records; update both devices before transferring new snapshots. Theme and animation polish remains next.
+
+
+## 0.9.0 — Appearance and visual customization
+- Independent Customize route with eight built-in palettes, custom colors, CSS gradient and solid wallpapers, glass/outline/solid panels, adjustable transparency/radius, native font choices and density.
+- Subject icon, color, CSS cover and optional personal image; optional wallpaper and cover uploads compressed locally. No new external assets, custom font downloads or paid resources.
+- Sidebar position/width; three clock styles and size presets; dashboard widget visibility/order and width/height presets.
+- Motion intensity and independent opt-in heavy glass/3D hover, wallpaper movement and synthesized interface sounds. Respect reduced-motion preferences; keep PDF and Office page content unaffected.
+- Store appearance, subject styles and compressed image assets in local IndexedDB with validated full backup/restore, offline support and cascade cleanup. Keep existing study data unchanged.

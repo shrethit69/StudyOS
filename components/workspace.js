@@ -160,7 +160,7 @@ export class ChapterWorkspace {
     this.applyFilter();
     this.updatePrefs({openIds:[...this.panes.keys()],activeId:material.id});
     this.recordRecent(material.id);
-    pane.root.scrollIntoView({block:"nearest",behavior:"smooth"});
+    pane.root.scrollIntoView({block:"nearest",behavior:document.documentElement.dataset.motion==="off"||window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
   async addVideo(url){
     const id=parseYouTubeId(url);if(!id){toast("Enter a valid YouTube video link.",true);return;}

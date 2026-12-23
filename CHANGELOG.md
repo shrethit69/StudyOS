@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — Appearance and visual customization
+- Dedicated Customize sidebar page, live preview, eight presets, custom background/panel/accent colors, CSS gradient wallpapers, optional compressed personal images.
+- Glass, outline and solid panels, adjustable transparency, radius, native fonts, density, sidebar position/width and clock design/size.
+- Subject icons/colors/covers; per-widget width/height presets in addition to visibility/order.
+- Configurable motion, optional heavy CSS effects, animated wallpaper and synthesized sounds; reduced-motion support.
+- Local persistence, validated backup/restore and asset deletion, offline cache update; no extra bundled assets.
+
 ## 0.8.0 — Combined study planning and dashboard
 - Syllabus completion status and per-subject progress.
 - In-app revision reminders using existing revision records; exam countdown with date management.

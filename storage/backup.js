@@ -1,4 +1,5 @@
 import {SYLLABUS_STATES,syllabusId,recentId,validDate} from "./planning-model.js";
+import {APPEARANCE_ID,WALLPAPER_ID,subjectStyleId,coverId,validAppearance,validSubjectStyle,IMAGE_MAX,COVER_MAX} from "./appearance-model.js";
 import {validInk} from "../components/pdf-ink.js";
 import {BINARY_KINDS,materialMime,imageMime} from "./material-types.js";
 // ===== BACKUP 01. PORTABLE BINARY FORMAT (NO BASE64 FILE INFLATION) — START =====
@@ -6,7 +7,7 @@ const MAGIC="STUDYOS1";
 const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
 const HEADER_LIMIT=32*1024*1024;
 const validId=id=>typeof id==="string"&&id.length>0&&id.length<=256;
-const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","ink","syllabus","exam","recent-material","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
+const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","ink","syllabus","exam","recent-material","appearance","appearance-image","subject-style","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
 export function encodeSnapshot(snapshot,{device}={}){
   validateSnapshot(snapshot);
   const fileTable=snapshot.files.map(f=>({id:f.id,size:f.blob.size,mime:f.blob.type}));
@@ -51,8 +52,8 @@ export function validateSnapshot({records,files}){
   }
   for(const f of files){
     if(!f||!validId(f.id)||blobs.has(f.id)||!(f.blob instanceof Blob)||!f.blob.size)throw new Error("Invalid or duplicate material file.");
-    const m=ids.get(f.id);if(!m||!(m.type==="material"&&BINARY_KINDS.includes(m.kind)||m.type==="answer-image")||f.blob.size!==m.size||f.blob.type!==m.mime)throw new Error("File metadata does not match its material.");
-    if(m.type==="answer-image"?!imageMime(m.mime):!materialMime(m.kind,m.mime))throw new Error("Unsupported material file type.");
+    const m=ids.get(f.id);if(!m||!(m.type==="material"&&BINARY_KINDS.includes(m.kind)||m.type==="answer-image"||m.type==="appearance-image")||f.blob.size!==m.size||f.blob.type!==m.mime)throw new Error("File metadata does not match its material.");
+    if(m.type==="appearance-image"?!["image/webp","image/jpeg"].includes(m.mime):m.type==="answer-image"?!imageMime(m.mime):!materialMime(m.kind,m.mime))throw new Error("Unsupported material file type.");
     blobs.set(f.id,f.blob);
   }
   for(const r of records){
@@ -72,6 +73,12 @@ export function validateSnapshot({records,files}){
     if(r.type==="recent-material"){
       const parent=ids.get(r.materialId);
       if(r.id!==recentId(r.materialId)||parent?.type!=="material"||parent.chapterId!==r.chapterId||ids.get(r.chapterId)?.type!=="chapter"||!Number.isSafeInteger(r.openedAt)||r.openedAt<0||r.openedAt>8640000000000000)throw new Error("Invalid recent material.");
+    }
+    if(r.type==="appearance"&&(r.id!==APPEARANCE_ID||!validAppearance(r.values)))throw new Error("Invalid appearance settings.");
+    if(r.type==="subject-style"&&(r.id!==subjectStyleId(r.subjectId)||ids.get(r.subjectId)?.type!=="subject"||!validSubjectStyle(r)))throw new Error("Invalid subject appearance.");
+    if(r.type==="appearance-image"){
+      const isCover=r.kind==="cover";
+      if(!["cover","wallpaper"].includes(r.kind)||r.id!==(isCover?coverId(r.subjectId):WALLPAPER_ID)||(isCover&&ids.get(r.subjectId)?.type!=="subject")||!blobs.has(r.id)||r.size>(isCover?COVER_MAX:IMAGE_MAX)||!["image/webp","image/jpeg"].includes(r.mime))throw new Error("Invalid appearance image.");
     }
     if(r.type==="ink"){
       const parent=ids.get(r.materialId);

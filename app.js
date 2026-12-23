@@ -10,6 +10,9 @@ import { askName, confirmAction, toast, localDate } from "./components/ui.js";
 import {WIDGET_NAMES,dashboardPreferences,SYLLABUS_STATES,syllabusId,validDate,activeRevisions} from "./storage/planning-model.js";
 import {activityWidget} from "./components/planning-widgets.js";
 import {OPEN_KINDS} from "./storage/material-types.js";
+import {APPEARANCE_ID,WALLPAPER_ID,subjectStyleId,coverId,normalizeAppearance,subjectStyle} from "./storage/appearance-model.js";
+import {applyAppearance,refreshWallpaper,hydrateAppearanceImages,playInterfaceSound} from "./components/appearance-runtime.js";
+import {mountAppearanceHub} from "./components/appearance-hub.js";
 
 const root=document.querySelector("#app");
 // The HTML shell contains the current version; retain it on every route.
@@ -42,7 +45,9 @@ function commit(changes) {
   writeQueue=next;
   return next;
 }
-const state=()=>({subjects:all("subject"),chapters:all("chapter"),tasks:all("task"),visits:all("visit"),sessions:all("study-session"),syllabus:all("syllabus"),revisions:all("revision"),exams:all("exam"),materials:all("material"),recent:all("recent-material"),settings:settings()});
+const getAppearance=()=>normalizeAppearance(records.get(APPEARANCE_ID)?.values);
+const appearanceAssets={get:id=>records.get(id)};
+const state=()=>({appearance:getAppearance(),subjectStyles:all("subject-style"),subjects:all("subject"),chapters:all("chapter"),tasks:all("task"),visits:all("visit"),sessions:all("study-session"),syllabus:all("syllabus"),revisions:all("revision"),exams:all("exam"),materials:all("material"),recent:all("recent-material"),settings:settings()});
 function refreshDueBadge(){
   const badge=document.querySelector("#revision-due-count");if(!badge)return;
   const count=activeRevisions(all("revision"),all("chapter"),all("subject")).filter(r=>!r.done&&r.date<=localDate()).length;
@@ -54,7 +59,7 @@ function refreshToolWidgets(changes){
   // the activity card, not the rest of the dashboard or unfinished forms.
   if(hasType("study-session")&&route().screen==="home"){
     const panel=root.querySelector('[data-widget-panel="Study Activity"]');
-    if(panel){const data=state();panel.outerHTML=activityWidget(data.visits,data.sessions,data.chapters,data.subjects,data.settings.activityDays===30?30:7);}
+    if(panel){const data=state();panel.outerHTML=activityWidget(data.visits,data.sessions,data.chapters,data.subjects,data.settings.activityDays===30?30:7);applyAppearance(getAppearance());}
   }
   if(hasType("revision")||changes.remove?.length)refreshDueBadge();
 }
@@ -72,6 +77,7 @@ function route() {
       return {screen:"subject",subject:s};
     }
   }
+  if(parts[0]==="appearance")return {screen:"appearance"};
   if(parts[0]==="storage")return {screen:"storage"};
   if(parts[0]==="archive")return {screen:"archive"};
   return {screen:"home"};
@@ -84,18 +90,46 @@ function render() {
   if(r.screen==="chapter"){
     if(!workspace)workspace=new ChapterWorkspace(root,r.subject,r.chapter,{all,get:id=>records.get(id),commit});
   }
-  else if(r.screen==="subject")root.innerHTML=renderSubject(r.subject,all("chapter"),all("syllabus"));
+  else if(r.screen==="subject")root.innerHTML=renderSubject(r.subject,all("chapter"),all("syllabus"),subjectStyle(records.get(subjectStyleId(r.subject.id)),Math.max(0,all("subject").filter(s=>!s.archived).findIndex(s=>s.id===r.subject.id))));
+  else if(r.screen==="appearance")mountAppearanceHub(root,appearanceAPI);
   else if(r.screen==="storage")renderStorage(root,{flush:()=>writeQueue.catch(()=>{}),replace:async snapshot=>{globalTools.dispose();await writeQueue;await replaceSnapshot(snapshot);location.reload();}});
   else if(r.screen==="archive")root.innerHTML=renderArchive(all("subject"),all("chapter"));
   else {root.innerHTML=renderDashboard(state(),customizeOpen);updateClock();dashboardDate=localDate();}
-  document.title=r.screen==="chapter"?r.chapter.name+" · "+appTitle:r.screen==="subject"?r.subject.name+" · "+appTitle:appTitle;
+  applyAppearance(getAppearance());refreshWallpaper(appearanceAssets);
+  hydrateAppearanceImages(root,appearanceAssets);
+  document.title=r.screen==="appearance"?"Customize · "+appTitle:r.screen==="chapter"?r.chapter.name+" · "+appTitle:r.screen==="subject"?r.subject.name+" · "+appTitle:appTitle;
 }
 // ===== APP 01. INITIAL STATE AND PERSISTENCE — END =====
+
+// ===== APP LOOK. APPEARANCE SETTINGS & IMAGE STORAGE — START =====
+const appearanceAPI={
+  ...appearanceAssets,getAppearance,getDashboard:settings,subjects:()=>all("subject"),
+  saveAppearance:values=>commit({put:[updateRecord(records.get(APPEARANCE_ID)||{id:APPEARANCE_ID,type:"appearance"},{values:normalizeAppearance(values)})]}),
+  saveDashboard:async widgets=>{await writeQueue.catch(()=>{});await commit({put:[updateRecord(settings(),{widgets:widgets.filter(w=>WIDGET_NAMES.includes(w))})]});},
+  saveSubjectStyle:async(id,values)=>{
+    if(records.get(id)?.type!=="subject")throw Error("This subject no longer exists.");
+    const key=subjectStyleId(id),style=subjectStyle(values);
+    await commit({put:[updateRecord({id:key,type:"subject-style",subjectId:id},style)]});refreshSidebar();
+  },
+  removeSubjectStyle:async id=>{await commit({remove:[subjectStyleId(id)]});refreshSidebar();},
+  saveImage:async(subjectId,blob)=>{
+    if(subjectId&&records.get(subjectId)?.type!=="subject")throw Error("This subject no longer exists.");
+    const id=subjectId?coverId(subjectId):WALLPAPER_ID;
+    const record=updateRecord({id,type:"appearance-image",kind:subjectId?"cover":"wallpaper",...(subjectId?{subjectId}:{})},{mime:blob.type,size:blob.size});
+    await commit({put:[record],putFiles:[{id,blob}]});
+  },
+  removeImage:async subjectId=>{const id=subjectId?coverId(subjectId):WALLPAPER_ID;await commit({remove:[id],removeFiles:[id]});}
+};
+document.addEventListener("click",event=>{
+  const control=event.target.closest("button:not([disabled]),.sidebar a");
+  if(control&&control.id!=="sound-preview")playInterfaceSound();
+});
+// ===== APP LOOK. APPEARANCE SETTINGS & IMAGE STORAGE — END =====
 
 // ===== APP 02. NAVIGATION & DOCUMENT TITLE — START =====
 // Use a separate preference record to avoid overwriting dashboard settings.
 function refreshSidebar(r=route()) {
-  renderSidebar({subjects:all("subject"),chapters:all("chapter"),route:r,preferences:navigationPreferences});
+  renderSidebar({subjects:all("subject"),chapters:all("chapter"),route:r,preferences:navigationPreferences,subjectStyles:all("subject-style")});
   refreshDueBadge();
 }
 function updateNavigationPreferences(changes) {
@@ -134,7 +168,7 @@ async function navigate() {
   }
   if(version!==navigationVersion)return;
   currentChapter=nextChapter;
-  render();root.focus({preventScroll:true});window.scrollTo(0,0);
+  render();root.classList.remove("page-enter");requestAnimationFrame(()=>{if(version===navigationVersion)root.classList.add("page-enter");});root.focus({preventScroll:true});window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",navigate);
 // ===== APP 02. NAVIGATION & DOCUMENT TITLE — END =====
@@ -170,7 +204,7 @@ async function subjectAction(action,id) {
     if(chapterIds.includes(globalTools.scope)){globalTools.dispose();await writeQueue;}
     const dependencies=chapterDependencies(chapterIds);
     const puts=chapterIds.includes(settings().lastChapter)?[updateRecord(settings(),{lastChapter:null})]:[];
-    await commit({put:puts,remove:[id,...chapterIds,...dependencies.remove,...all("exam").filter(r=>r.subjectId===id).map(r=>r.id)],removeFiles:dependencies.removeFiles});
+    await commit({put:puts,remove:[id,...chapterIds,...dependencies.remove,...all("exam").filter(r=>r.subjectId===id).map(r=>r.id),subjectStyleId(id),coverId(id)],removeFiles:[...dependencies.removeFiles,coverId(id)]});
     if(navigationPreferences.expandedSubjects.includes(id)){
       await updateNavigationPreferences({expandedSubjects:navigationPreferences.expandedSubjects.filter(s=>s!==id)});
     }
@@ -333,10 +367,12 @@ async function init() {
     navigationPreferences={...DEFAULT_NAVIGATION,...records.get(DEFAULT_NAVIGATION.id)};
     if(!records.has("settings"))await commit({put:[defaultSettings()]});
     else if(settings().dashboardVersion!==1)await commit({put:[updateRecord(settings(),dashboardPreferences(settings()))]});
+    applyAppearance(getAppearance());refreshWallpaper(appearanceAssets);
     if(!location.hash)history.replaceState(null,"","#/");
     await navigate();
     setInterval(()=>{
       updateClock();
+      const previewClock=document.querySelector("#appearance-preview-time");if(previewClock)previewClock.textContent=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
       const today=localDate();if(today!==dashboardDate){
         refreshDueBadge();
         // Refresh calendar reminders after midnight without dropping an active form.
