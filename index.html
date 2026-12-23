@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11151c">
   <meta name="description" content="Your personal study workspace">
-  <title>StudyOS v0.6.1</title>
+  <title>StudyOS v0.8.0</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./styles/main.css">
@@ -21,11 +21,11 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="StudyOS Tabs Bar">
       <div class="sidebar-header">
-        <a class="brand" href="#/" aria-label="StudyOS home"><span class="brand-mark">S</span><span class="brand-label"><span class="brand-name">Study<span class="brand-accent">OS</span></span><span class="brand-version" aria-label="Build version v0.6.1">v0.6.1</span></span></a>
+        <a class="brand" href="#/" aria-label="StudyOS home"><span class="brand-mark">S</span><span class="brand-label"><span class="brand-name">Study<span class="brand-accent">OS</span></span><span class="brand-version" aria-label="Build version v0.8.0">v0.8.0</span></span></a>
         <button id="sidebar-toggle" class="icon-button sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar-navigation" title="Collapse sidebar">‹</button>
       </div>
       <nav id="sidebar-navigation" class="sidebar-navigation" aria-label="Main navigation">
-        <a href="#/" data-nav="home" class="nav-link" aria-label="Dashboard" title="Dashboard"><span aria-hidden="true">⌂</span><span class="nav-label">Dashboard</span></a>
+        <a href="#/" data-nav="home" class="nav-link" aria-label="Dashboard" title="Dashboard"><span aria-hidden="true">⌂</span><span class="nav-label">Dashboard</span><span id="revision-due-count" class="revision-due-count" hidden></span></a>
         <button type="button" id="global-tools-tab" class="nav-link" title="Study Tools" aria-label="Study Tools"><span aria-hidden="true">⚒</span><span class="nav-label">Tools</span></button>
         <a href="#/storage" data-nav="storage" class="nav-link" aria-label="Storage and backup" title="Storage and backup"><span aria-hidden="true">▤</span><span class="nav-label">Storage & sync</span></a>
         <div class="nav-section-label">Subjects</div>

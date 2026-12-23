@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 — Combined study planning and dashboard
+- Syllabus completion status and per-subject progress.
+- In-app revision reminders using existing revision records; exam countdown with date management.
+- Recorded study statistics for 7/30 days, subject totals, study days and visits.
+- Recent materials with direct reopening, customizable widget visibility and ordering.
+- Validated backup record types, cascade removal and offline asset updates; no paid services.
+
 ## 0.6.1 — Visible build version
 - Show the current build beside the StudyOS name and in the browser title, including compact navigation.
 - Fetch fresh shell assets on service-worker upgrades to avoid mixing cached release files.

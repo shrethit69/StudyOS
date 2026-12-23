@@ -232,3 +232,58 @@ main{width:100%;max-width:var(--max-page-width);padding:34px clamp(20px,4vw,52px
 @media(min-width:711px) and (max-width:970px){.brand-label{flex-direction:column;align-items:flex-start;gap:2px}}
 @media(max-width:710px){.sidebar-collapsed .brand{flex-direction:row;gap:8px}}
 /* ===== CSS 09. VISIBLE BUILD VERSION — END ===== */
+
+/* ===== CSS 10. STUDY PLANNING & DASHBOARD WIDGETS — START ===== */
+.syllabus-meter{display:grid;gap:6px;min-width:0}
+.progress-caption{display:flex;justify-content:space-between;gap:6px;font-size:.76rem;color:var(--muted)}
+.progress-caption strong{color:var(--text);font-variant-numeric:tabular-nums}
+.syllabus-meter progress,.activity-subject progress{width:100%;height:7px;accent-color:#8baafa;border:none;border-radius:8px;overflow:hidden;background:var(--line)}
+.syllabus-meter progress::-webkit-progress-bar,.activity-subject progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.syllabus-meter progress::-webkit-progress-value,.activity-subject progress::-webkit-progress-value{background:#8baafa;border-radius:8px}
+.subject-card .syllabus-meter{margin:4px 0 9px}
+.subject-progress{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px}
+.subject-progress .syllabus-meter{flex:1;max-width:340px}
+.chapter-status,.workspace-progress{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chapter-status select,.workspace-progress select,.planner-form select,.activity-panel select{background:#171d27;border:1px solid #40506a;border-radius:8px;color:var(--text);min-width:0}
+.chapter-status select,.workspace-progress select{font-size:.8rem;padding:6px 8px;max-width:150px}
+.planner-widget{display:flex;flex-direction:column;gap:12px;align-self:stretch}
+.planner-widget .section-heading{margin:0;flex-wrap:wrap}
+.planner-widget .activity-total{margin-top:0}
+.planner-form{display:grid;gap:8px;min-width:0}
+.planner-form-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.planner-form-line select{flex:1 1 110px;min-width:0}
+.planner-form-line input[type=date]{flex:1 1 122px;min-width:0}
+.planner-form input,.planner-form select,.planner-row input,.activity-panel select{padding:7px 8px;font-size:.82rem}
+.planner-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;min-width:0;scrollbar-width:thin}
+.planner-row,.planner-subject-row{border-top:1px solid var(--line);padding:10px 0 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.planner-row-main{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.planner-row-main .check-row{align-items:flex-start}
+.planner-row-actions{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.planner-row-actions .icon-button{width:29px;height:29px;padding:4px}
+.planner-row-actions .planner-date-edit{width:128px;max-width:100%}
+.planner-subject-row>span{flex:1 1 100px;overflow-wrap:anywhere;font-weight:550}
+.planner-subject-row .syllabus-meter{flex:1 1 120px}
+.date-chip{font-size:.72rem;color:#a6c8f9;background:#29405e;border:1px solid #3b597e;border-radius:20px;padding:3px 8px;align-self:flex-start;white-space:nowrap}
+.date-chip.date-due{color:#ffd6a0;background:#51391d;border-color:#77512b}
+.planner-completed summary{color:var(--muted);font-size:.8rem;cursor:pointer}
+.exam-hero{display:flex;align-items:center;gap:15px;background:#233653;border:1px solid #3c5178;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.exam-hero>div:first-child{flex:none}
+.activity-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.activity-metrics div{display:grid;gap:3px;padding:8px;background:var(--surface,var(--sidebar));border-radius:8px;overflow-wrap:anywhere}
+.activity-metrics strong{font-size:clamp(.96rem,1.6vw,1.3rem);font-variant-numeric:tabular-nums}
+.activity-metrics span{font-size:.7rem;color:var(--muted)}
+.activity-chart-month{gap:2px}.activity-chart-month .chart-col{min-width:0;font-size:.55rem}.activity-chart-month .bar{width:85%}
+.activity-subject{display:grid;grid-template-columns:minmax(0,1fr) 65px auto;align-items:center;gap:8px;font-size:.79rem;overflow-wrap:anywhere}
+.activity-subject strong{white-space:nowrap}
+.recent-material{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);border-radius:9px;background:transparent;padding:9px;min-width:0;color:var(--text)}
+.recent-material:hover{background:#25324a}
+.recent-material-icon{color:var(--accent);flex:none}
+.recent-material-name{flex:1;min-width:0;display:grid;gap:3px}
+.recent-material-name strong,.recent-material-name>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.widget-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 14px}
+.widget-option{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:5px;min-height:38px}
+.widget-order-actions{display:flex;gap:3px}.widget-order-actions .icon-button{height:29px;width:29px;padding:2px}
+.nav-link>.revision-due-count{font-size:.69rem;line-height:1.2;background:#755028;color:#fff0d7;border-radius:10px;padding:3px 6px;margin-left:auto;flex:none}
+.sidebar-collapsed .revision-due-count{display:none}
+@media(max-width:710px){.sidebar-collapsed .revision-due-count{display:none}.subject-progress{flex-direction:column;align-items:stretch}.subject-progress .syllabus-meter{max-width:none}.chapter-status{flex-basis:100%}.planner-form-line button{flex:1}}
+/* ===== CSS 10. STUDY PLANNING & DASHBOARD WIDGETS — END ===== */

@@ -7,13 +7,16 @@ import { renderSidebar } from "./components/sidebar.js";
 import { GlobalTools } from "./components/global-tools.js";
 import { renderStorage } from "./components/storage-panel.js";
 import { askName, confirmAction, toast, localDate } from "./components/ui.js";
+import {WIDGET_NAMES,dashboardPreferences,SYLLABUS_STATES,syllabusId,validDate,activeRevisions} from "./storage/planning-model.js";
+import {activityWidget} from "./components/planning-widgets.js";
+import {OPEN_KINDS} from "./storage/material-types.js";
 
 const root=document.querySelector("#app");
 // The HTML shell contains the current version; retain it on every route.
 const appTitle=document.title;
 const records=new Map();
-const DEFAULT_WIDGETS=["Clock","Quick Resume","Study Activity","Today's Tasks"];
-const defaultSettings=()=>({id:"settings",type:"settings",widgets:[...DEFAULT_WIDGETS],lastChapter:null});
+const DEFAULT_WIDGETS=WIDGET_NAMES;
+const defaultSettings=()=>({id:"settings",type:"settings",widgets:[...DEFAULT_WIDGETS],dashboardVersion:1,activityDays:7,lastChapter:null});
 const settings=()=>records.get("settings")||defaultSettings();
 const all=type=>[...records.values()].filter(r=>r.type===type).sort((a,b)=>(a.createdAt||"").localeCompare(b.createdAt||""));
 let writeQueue=Promise.resolve();
@@ -22,7 +25,8 @@ let workspace=null;
 let currentChapter=null;
 let navigationVersion=0;
 let busy=false;
-const globalTools=new GlobalTools(document.querySelector("#global-tools-dialog"),{all,get:id=>records.get(id),commit,currentChapter:()=>route().chapter,openVideo:async(id,url)=>{const c=records.get(id);if(!c||!validSubject(c.subjectId))throw new Error("Choose an active chapter.");if(workspace?.id!==id){history.pushState(null,"","#/subject/"+c.subjectId+"/chapter/"+id);await navigate();}if(workspace?.id!==id)throw new Error("Open the chapter first.");await workspace.addVideo(url);}});
+let dashboardDate=localDate();
+const globalTools=new GlobalTools(document.querySelector("#global-tools-dialog"),{all,onClose:()=>{if(route().screen==="home")render();},get:id=>records.get(id),commit,currentChapter:()=>route().chapter,openVideo:async(id,url)=>{const c=records.get(id);if(!c||!validSubject(c.subjectId))throw new Error("Choose an active chapter.");if(workspace?.id!==id){history.pushState(null,"","#/subject/"+c.subjectId+"/chapter/"+id);await navigate();}if(workspace?.id!==id)throw new Error("Open the chapter first.");await workspace.addVideo(url);}});
 document.querySelector("#global-tools-tab").addEventListener("click",()=>globalTools.show());
 const DEFAULT_NAVIGATION={id:"navigation-preferences",type:"navigation",collapsed:false,expandedSubjects:[]};
 let navigationPreferences={...DEFAULT_NAVIGATION};
@@ -33,11 +37,27 @@ function commit(changes) {
     await writeRecords(changes);
     for(const id of changes.remove||[])records.delete(id);
     for(const record of changes.put||[])records.set(record.id,record);
+    try{refreshToolWidgets(changes);}catch(error){console.warn("Dashboard refresh",error);}
   });
   writeQueue=next;
   return next;
 }
-const state=()=>({subjects:all("subject"),chapters:all("chapter"),tasks:all("task"),visits:all("visit"),sessions:all("study-session"),settings:settings()});
+const state=()=>({subjects:all("subject"),chapters:all("chapter"),tasks:all("task"),visits:all("visit"),sessions:all("study-session"),syllabus:all("syllabus"),revisions:all("revision"),exams:all("exam"),materials:all("material"),recent:all("recent-material"),settings:settings()});
+function refreshDueBadge(){
+  const badge=document.querySelector("#revision-due-count");if(!badge)return;
+  const count=activeRevisions(all("revision"),all("chapter"),all("subject")).filter(r=>!r.done&&r.date<=localDate()).length;
+  badge.hidden=!count;badge.textContent=String(count);badge.title=count+" revisions due or overdue";
+}
+function refreshToolWidgets(changes){
+  const hasType=type=>(changes.put||[]).some(r=>r.type===type);
+  // Timer segments can complete while the tool dialog is closed. Refresh only
+  // the activity card, not the rest of the dashboard or unfinished forms.
+  if(hasType("study-session")&&route().screen==="home"){
+    const panel=root.querySelector('[data-widget-panel="Study Activity"]');
+    if(panel){const data=state();panel.outerHTML=activityWidget(data.visits,data.sessions,data.chapters,data.subjects,data.settings.activityDays===30?30:7);}
+  }
+  if(hasType("revision")||changes.remove?.length)refreshDueBadge();
+}
 function validSubject(id) { const s=records.get(id);return s?.type==="subject"&&!s.archived?s:null; }
 function validChapter(id,subjectId) { const c=records.get(id);return c?.type==="chapter"&&c.subjectId===subjectId?c:null; }
 function route() {
@@ -64,10 +84,10 @@ function render() {
   if(r.screen==="chapter"){
     if(!workspace)workspace=new ChapterWorkspace(root,r.subject,r.chapter,{all,get:id=>records.get(id),commit});
   }
-  else if(r.screen==="subject")root.innerHTML=renderSubject(r.subject,all("chapter"));
+  else if(r.screen==="subject")root.innerHTML=renderSubject(r.subject,all("chapter"),all("syllabus"));
   else if(r.screen==="storage")renderStorage(root,{flush:()=>writeQueue.catch(()=>{}),replace:async snapshot=>{globalTools.dispose();await writeQueue;await replaceSnapshot(snapshot);location.reload();}});
   else if(r.screen==="archive")root.innerHTML=renderArchive(all("subject"),all("chapter"));
-  else {root.innerHTML=renderDashboard(state(),customizeOpen);updateClock();}
+  else {root.innerHTML=renderDashboard(state(),customizeOpen);updateClock();dashboardDate=localDate();}
   document.title=r.screen==="chapter"?r.chapter.name+" · "+appTitle:r.screen==="subject"?r.subject.name+" · "+appTitle:appTitle;
 }
 // ===== APP 01. INITIAL STATE AND PERSISTENCE — END =====
@@ -76,6 +96,7 @@ function render() {
 // Use a separate preference record to avoid overwriting dashboard settings.
 function refreshSidebar(r=route()) {
   renderSidebar({subjects:all("subject"),chapters:all("chapter"),route:r,preferences:navigationPreferences});
+  refreshDueBadge();
 }
 function updateNavigationPreferences(changes) {
   navigationPreferences=updateRecord(navigationPreferences,changes);
@@ -149,7 +170,7 @@ async function subjectAction(action,id) {
     if(chapterIds.includes(globalTools.scope)){globalTools.dispose();await writeQueue;}
     const dependencies=chapterDependencies(chapterIds);
     const puts=chapterIds.includes(settings().lastChapter)?[updateRecord(settings(),{lastChapter:null})]:[];
-    await commit({put:puts,remove:[id,...chapterIds,...dependencies.remove],removeFiles:dependencies.removeFiles});
+    await commit({put:puts,remove:[id,...chapterIds,...dependencies.remove,...all("exam").filter(r=>r.subjectId===id).map(r=>r.id)],removeFiles:dependencies.removeFiles});
     if(navigationPreferences.expandedSubjects.includes(id)){
       await updateNavigationPreferences({expandedSubjects:navigationPreferences.expandedSubjects.filter(s=>s!==id)});
     }
@@ -192,19 +213,82 @@ async function taskAction(action,id) {
   }
   render();
 }
+// ===== APP 04B. DASHBOARD PLANNING & WIDGET PREFERENCES — START =====
+async function planningAction(action,id){
+  if(action==="reset-widgets"){
+    await commit({put:[updateRecord(settings(),{widgets:[...WIDGET_NAMES],activityDays:7})]});render();return;
+  }
+  if(action==="move-widget-up"||action==="move-widget-down"){
+    const current=settings().widgets,order=current.filter(w=>w!=="Clock"),index=order.indexOf(id),next=index+(action==="move-widget-up"?-1:1);
+    if(index>=0&&next>=0&&next<order.length){[order[index],order[next]]=[order[next],order[index]];await commit({put:[updateRecord(settings(),{widgets:[...(current.includes("Clock")?["Clock"]:[]),...order]})]});render();}return;
+  }
+  if(action==="open-recent"){
+    const material=records.get(id),chapter=records.get(material?.chapterId),subject=chapter&&validSubject(chapter.subjectId);
+    if(material?.type!=="material"||!OPEN_KINDS.includes(material.kind)||!subject||chapter.type!=="chapter")return;
+    history.pushState(null,"","#/subject/"+subject.id+"/chapter/"+chapter.id);
+    await navigate();if(workspace?.id===chapter.id)workspace.openMaterial(material);return;
+  }
+  const r=records.get(id);
+  if(!r||!["exam","revision"].includes(r.type)||!action.endsWith("-"+r.type))return;
+  if(action.startsWith("rename-")){
+    const name=await askName({title:"Rename "+r.type,initial:r.name});
+    if(name!==null)await commit({put:[updateRecord(r,{name})]});
+  }else if(action.startsWith("delete-")&&await confirmAction("Delete "+r.type+"?","Remove the selected "+r.type+" from this workspace."))await commit({remove:[id]});
+  render();
+}
+root.addEventListener("submit",async event=>{
+  const form=event.target;
+  if(!["revision-quick-form","exam-quick-form"].includes(form.id))return;
+  event.preventDefault();if(busy)return;busy=true;
+  try{
+    const fields=new FormData(form),name=String(fields.get("name")||"").trim(),date=String(fields.get("date")||"");
+    if(!name||name.length>120||!validDate(date)){toast("Enter a name and valid date.",true);return;}
+    await writeQueue.catch(()=>{});
+    if(form.id==="exam-quick-form"){
+      const subjectId=String(fields.get("subjectId"));if(!validSubject(subjectId))throw Error("Choose an active subject.");
+      await commit({put:[createRecord("exam",{subjectId,name,date})]});
+    }else{
+      const chapterId=String(fields.get("chapterId"));const c=records.get(chapterId);
+      if(chapterId!=="personal"&&(c?.type!=="chapter"||!validSubject(c.subjectId)))throw Error("Choose an active chapter.");
+      await commit({put:[createRecord("revision",{chapterId,name,date,done:false})]});
+    }
+    toast("Saved");if(route().screen==="home")render();
+  }catch(err){toast("Could not save. "+err.message,true);}
+  finally{busy=false;}
+});
 root.addEventListener("change",async event=>{
   const target=event.target;
   try{
-    if(target.dataset.widget){
+    if(!target.matches("[data-widget],[data-task],[data-syllabus-chapter],[data-revision-done],[data-revision-date],[data-exam-date],#activity-range"))return;
+    await writeQueue.catch(()=>{});
+    if(target.dataset.widget&&WIDGET_NAMES.includes(target.dataset.widget)){
       const current=settings().widgets;
       const widgets=target.checked?[...new Set([...current,target.dataset.widget])]:current.filter(w=>w!==target.dataset.widget);
       await commit({put:[updateRecord(settings(),{widgets})]});render();
     }else if(target.dataset.task){
       const task=records.get(target.dataset.task);
       if(task?.type==="task"){await commit({put:[updateRecord(task,{done:target.checked})]});render();}
+    }else if(target.dataset.syllabusChapter){
+      const chapter=records.get(target.dataset.syllabusChapter);
+      if(chapter?.type!=="chapter"||!SYLLABUS_STATES.includes(target.value))return;
+      const id=syllabusId(chapter.id),prev=records.get(id)||{id,type:"syllabus",chapterId:chapter.id};
+      await commit({put:[updateRecord(prev,{status:target.value})]});render();
+    }else if(target.dataset.revisionDone||target.dataset.revisionDate||target.dataset.examDate){
+      const r=records.get(target.dataset.revisionDone||target.dataset.revisionDate||target.dataset.examDate);
+      if(r?.type!==(target.dataset.examDate?"exam":"revision"))return;
+      const change=target.dataset.revisionDone?{done:target.checked}:{date:target.value};
+      if(change.date!==undefined&&!validDate(change.date)){render();return;}
+      await commit({put:[updateRecord(r,change)]});render();
+    }else if(target.id==="activity-range"){
+      await commit({put:[updateRecord(settings(),{activityDays:target.value==="30"?30:7})]});render();
     }
-  }catch(err){toast("Could not save the change. "+err.message,true);render();}
+  }catch(err){
+    toast("Could not save the change. "+err.message,true);
+    if(target.dataset.syllabusChapter)target.value=records.get(syllabusId(target.dataset.syllabusChapter))?.status||"not-started";
+    render();
+  }
 });
+// ===== APP 04B. DASHBOARD PLANNING & WIDGET PREFERENCES — END =====
 // ===== APP 04. TASKS & CUSTOMIZABLE WIDGETS — END =====
 
 // ===== APP 05. AUTOSAVING CHAPTER NOTES — START =====
@@ -239,6 +323,7 @@ root.addEventListener("click",async event=>{
     else if(action.endsWith("-subject"))await subjectAction(action,id);
     else if(action.endsWith("-chapter"))await chapterAction(action,id);
     else if(action.endsWith("-task"))await taskAction(action,id);
+    else await planningAction(action,id);
   }catch(err){toast("Unable to save the change. "+err.message,true);}
   finally{busy=false;}
 });
@@ -247,9 +332,18 @@ async function init() {
     for(const record of await readAll())records.set(record.id,record);
     navigationPreferences={...DEFAULT_NAVIGATION,...records.get(DEFAULT_NAVIGATION.id)};
     if(!records.has("settings"))await commit({put:[defaultSettings()]});
+    else if(settings().dashboardVersion!==1)await commit({put:[updateRecord(settings(),dashboardPreferences(settings()))]});
     if(!location.hash)history.replaceState(null,"","#/");
     await navigate();
-    setInterval(updateClock,1000);
+    setInterval(()=>{
+      updateClock();
+      const today=localDate();if(today!==dashboardDate){
+        refreshDueBadge();
+        // Refresh calendar reminders after midnight without dropping an active form.
+        if(route().screen==="home"&&!document.querySelector("dialog[open]")&&!document.activeElement?.matches("input,select,textarea"))render();
+        else if(route().screen!=="home")dashboardDate=today;
+      }
+    },1000);
   }catch(err){
     root.innerHTML='<div class="empty-card"><h1>StudyOS could not open</h1><p>Allow browser storage and reload the page. Your existing data has not been cleared.</p></div>';
     toast("Storage unavailable. "+err.message,true);

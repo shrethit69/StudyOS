@@ -1,4 +1,4 @@
-# StudyOS 0.6.1 — PDF drawing and rendering optimization
+# StudyOS 0.8.0 — Study planning and dashboard
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,16 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 0.8.0 (combined 0.7 + 0.8)
+- Chapter progress (Not started, Studying, Complete) in each subject and chapter; syllabus completion percentages on subject cards and dashboard. Only chapters explicitly marked Complete count toward completion.
+- Revision reminders are the same records as the existing Revision Planner, with overdue/due dates, quick add, completion, reschedule, rename, delete, personal or chapter context. Due count appears in navigation. Reminders are in-app only, not background notifications.
+- Exam countdown with subject, name, and local calendar date; edit dates, rename, delete, past exams.
+- Activity statistics: persisted 7/30-day view, recorded timer duration, study days, chapter openings, subject breakdown. Timer segments are recorded when paused or completed; opening a chapter is not counted as time.
+- Recently opened materials: explicit opens/selections, one record per material, latest six on home dashboard, direct reopen. Old material recency before this release is not inferred.
+- Widget customization: show/hide, reorder, reset; previously chosen widgets retained and new widgets enabled on first upgrade. Clock and Subjects retain their fixed positions.
+- All data stays local, works offline, and is included in existing full-workspace backups. Both devices need this release before exchanging backups containing the new record types.
+- Code: `storage/planning-model.js` (calendar, progress, activity), `components/planning-widgets.js` (dashboard cards), `app.js` (planning and storage actions).
 
 ## New in 0.6.1
 - The current build version is displayed beside StudyOS and in the browser tab. Use it to confirm a release has loaded.

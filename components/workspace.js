@@ -11,15 +11,16 @@ import { OfficePane } from "./office-pane.js";
 import { OPEN_KINDS } from "../storage/material-types.js";
 import { AnswerBank } from "./answer-bank.js";
 import { DEFAULT_INK, validInk } from "./pdf-ink.js";
+import {SYLLABUS_STATES,SYLLABUS_LABELS,syllabusId,recentId} from "../storage/planning-model.js";
 
 const viewerId=id=>"view:"+id;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function tool(key,label,symbol){
   return `<button type="button" class="icon-button toolbar-tool" data-tool="${key}" aria-label="${label}" title="${label}" disabled>${icon(symbol,19)}</button>`;
 }
-function layoutHTML(subject,chapter){
+function layoutHTML(subject,chapter,status){
   return `<div class="workspace-header"><div><a class="breadcrumb" href="#/subject/${e(subject.id)}">${icon("back",16)} ${e(subject.name)}</a><h1>${e(chapter.name)}</h1></div>
-    <div class="workspace-header-actions"><span class="local-badge"><span class="status-dot"></span> Local storage</span><button type="button" id="add-video" class="button secondary">${icon("video",18)} Add video</button><button type="button" id="open-materials" class="button primary">${icon("folder",18)} Materials</button></div></div>
+    <div class="workspace-header-actions"><label class="workspace-progress"><span class="muted small">Chapter progress</span><select aria-label="Chapter progress" data-syllabus-chapter="${e(chapter.id)}">${SYLLABUS_STATES.map(s=>`<option value="${s}" ${s===status?"selected":""}>${SYLLABUS_LABELS[s]}</option>`).join("")}</select></label><span class="local-badge"><span class="status-dot"></span> Local storage</span><button type="button" id="add-video" class="button secondary">${icon("video",18)} Add video</button><button type="button" id="open-materials" class="button primary">${icon("folder",18)} Materials</button></div></div>
   <div id="workspace-content">
     <div class="workspace-topbar panel">
       <div class="toolbar-group"><span id="active-document-label" class="active-document-label">No document selected</span></div>
@@ -64,7 +65,7 @@ export class ChapterWorkspace {
     this.panes=new Map();this.docFilter="all";this.disposed=false;this.expanded=null;this.stackBeforeExpand=0;
     const base={id:"workspace:"+this.id,type:"workspace",chapterId:this.id,openIds:[],activeId:null,split:70,materialView:"grid",stackScroll:0};
     this.prefs={...base,...api.get(base.id)};
-    root.innerHTML=layoutHTML(subject,chapter);
+    root.innerHTML=layoutHTML(subject,chapter,api.get(syllabusId(chapter.id))?.status||"not-started");
     this.grid=root.querySelector("#workspace-grid");
     this.stack=root.querySelector("#document-stack");
     // Pause canvas work for documents outside the outer document-stack viewport.
@@ -141,7 +142,13 @@ export class ChapterWorkspace {
       this.paneHeight.value=String(this.activePane()?.state.paneHeight||100);
     }
     this.updateToolbar();
-    if(changed&&persist)this.updatePrefs({activeId:id});
+    if(changed&&persist){this.updatePrefs({activeId:id});if(id)this.recordRecent(id);}
+  }
+  // Only deliberate material opens/selections count, not background rendering.
+  recordRecent(materialId){
+    if(!this.api.get(materialId)||this.deleting===materialId)return;
+    const id=recentId(materialId),prev=this.api.get(id)||{id,type:"recent-material",chapterId:this.id,materialId};
+    this.api.commit({put:[updateRecord(prev,{openedAt:Date.now()})]}).catch(error=>toast("Recent material could not be saved. "+error.message,true));
   }
   openMaterial(material){
     if(this.disposed)return;
@@ -152,6 +159,7 @@ export class ChapterWorkspace {
     this.select(material.id,false);
     this.applyFilter();
     this.updatePrefs({openIds:[...this.panes.keys()],activeId:material.id});
+    this.recordRecent(material.id);
     pane.root.scrollIntoView({block:"nearest",behavior:"smooth"});
   }
   async addVideo(url){
@@ -182,7 +190,7 @@ export class ChapterWorkspace {
     const related=[...this.api.all("answer"),...this.api.all("highlight"),...this.api.all("ink")].filter(r=>r.materialId===id).map(r=>r.id);
     const updated=updateRecord(this.prefs,{openIds:[...this.panes.keys()],activeId:this.prefs.activeId});
     try{
-      await this.api.commit({put:[updated],remove:[id,viewerId(id),...related,...images],removeFiles:[id,...images]});
+      await this.api.commit({put:[updated],remove:[id,viewerId(id),recentId(id),...related,...images],removeFiles:[id,...images]});
       this.prefs=updated;this.answers.forget(id);this.inkHistory.delete(id);
       toast("Material deleted");
     }catch(error){

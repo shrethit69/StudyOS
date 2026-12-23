@@ -1,3 +1,4 @@
+import {SYLLABUS_STATES,syllabusId,recentId,validDate} from "./planning-model.js";
 import {validInk} from "../components/pdf-ink.js";
 import {BINARY_KINDS,materialMime,imageMime} from "./material-types.js";
 // ===== BACKUP 01. PORTABLE BINARY FORMAT (NO BASE64 FILE INFLATION) — START =====
@@ -5,7 +6,7 @@ const MAGIC="STUDYOS1";
 const encoder=new TextEncoder(),decoder=new TextDecoder("utf-8",{fatal:true});
 const HEADER_LIMIT=32*1024*1024;
 const validId=id=>typeof id==="string"&&id.length>0&&id.length<=256;
-const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","ink","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
+const knownTypes=new Set(["subject","chapter","settings","navigation","visit","task","material","viewer","workspace","answer","answer-image","highlight","ink","syllabus","exam","recent-material","tool","tool-preferences","study-session","revision","formula","flashcard","glossary"]);
 export function encodeSnapshot(snapshot,{device}={}){
   validateSnapshot(snapshot);
   const fileTable=snapshot.files.map(f=>({id:f.id,size:f.blob.size,mime:f.blob.type}));
@@ -65,6 +66,12 @@ export function validateSnapshot({records,files}){
     if(r.type==="answer-image"){
       const parent=ids.get(r.answerId);
       if(parent?.type!=="answer"||parent.materialId!==r.materialId||parent.chapterId!==r.chapterId||!blobs.has(r.id))throw new Error("An answer image is missing its answer or file.");
+    }
+    if(r.type==="syllabus"&&(ids.get(r.chapterId)?.type!=="chapter"||r.id!==syllabusId(r.chapterId)||!SYLLABUS_STATES.includes(r.status)))throw new Error("Invalid syllabus progress.");
+    if(r.type==="exam"&&(ids.get(r.subjectId)?.type!=="subject"||!validDate(r.date)||typeof r.name!=="string"||!r.name.trim()))throw new Error("Invalid exam record.");
+    if(r.type==="recent-material"){
+      const parent=ids.get(r.materialId);
+      if(r.id!==recentId(r.materialId)||parent?.type!=="material"||parent.chapterId!==r.chapterId||ids.get(r.chapterId)?.type!=="chapter"||!Number.isSafeInteger(r.openedAt)||r.openedAt<0||r.openedAt>8640000000000000)throw new Error("Invalid recent material.");
     }
     if(r.type==="ink"){
       const parent=ids.get(r.materialId);

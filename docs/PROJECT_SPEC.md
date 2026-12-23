@@ -75,3 +75,8 @@ Local storage and sync are designed together from the start. Phase 2 uses record
 - Collapsible pen, color, thickness, whole-stroke eraser, undo/redo, clear-page drawings and navigation mode; no bookmarks or thumbnails.
 - PDF-space page-scoped strokes saved separately from original PDFs, included in backups; history lasts for the active chapter visit.
 - Shared two-job PDF rendering queue and nearby-page tracking; existing document tools preserved.
+
+## 0.8.0 — Study planning and dashboard (combined phases 0.7 and 0.8)
+- Track chapter status manually and use explicit completion for syllabus progress. Reuse revision records across dashboard and tools. Add subject-linked exam dates, countdown and past exams. In-app reminders, not background push.
+- Timer-based recorded study time, distinct from chapter openings; 7/30-day chart and subject breakdown. Recent material history from deliberate opens/selections; retain widget choices, add optional new widgets, order and reset controls.
+- Backup, offline and cascade deletion cover all new records; update both devices before transferring new snapshots. Theme and animation polish remains next.

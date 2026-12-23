@@ -33,7 +33,7 @@ export class GlobalTools {
       onClose:()=>{this.controller.open("library");}
     });
   }
-  close(){if(this.host.open){this.controller?.open("library",false);this.host.close();}}
+  close(){if(this.host.open){this.controller?.open("library",false);this.host.close();this.api.onClose?.();}}
   dispose(){this.controller?.dispose();this.controller=null;this.scope=null;this.close();}
 }
 // ===== GLOBAL TOOLS 01. TABS BAR LIBRARY & STUDY CONTEXT — END =====
