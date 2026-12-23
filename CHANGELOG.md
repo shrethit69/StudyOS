@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — Visible build version
+- Show the current build beside the StudyOS name and in the browser title, including compact navigation.
+- Fetch fresh shell assets on service-worker upgrades to avoid mixing cached release files.
+
 ## 0.6.0 — PDF drawing and rendering optimization
 - Added a collapsible PDF drawing toolbox: pen, custom color and thickness, stroke eraser, undo/redo, clear page and scroll/text selection mode.
 - Store editable PDF-coordinate strokes by material and page; preserve original files, highlights, and existing data; include strokes in validated backups and deletion cascades.

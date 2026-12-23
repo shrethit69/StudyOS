@@ -9,6 +9,8 @@ import { renderStorage } from "./components/storage-panel.js";
 import { askName, confirmAction, toast, localDate } from "./components/ui.js";
 
 const root=document.querySelector("#app");
+// The HTML shell contains the current version; retain it on every route.
+const appTitle=document.title;
 const records=new Map();
 const DEFAULT_WIDGETS=["Clock","Quick Resume","Study Activity","Today's Tasks"];
 const defaultSettings=()=>({id:"settings",type:"settings",widgets:[...DEFAULT_WIDGETS],lastChapter:null});
@@ -66,7 +68,7 @@ function render() {
   else if(r.screen==="storage")renderStorage(root,{flush:()=>writeQueue.catch(()=>{}),replace:async snapshot=>{globalTools.dispose();await writeQueue;await replaceSnapshot(snapshot);location.reload();}});
   else if(r.screen==="archive")root.innerHTML=renderArchive(all("subject"),all("chapter"));
   else {root.innerHTML=renderDashboard(state(),customizeOpen);updateClock();}
-  document.title=r.screen==="chapter"?r.chapter.name+" · StudyOS":r.screen==="subject"?r.subject.name+" · StudyOS":"StudyOS";
+  document.title=r.screen==="chapter"?r.chapter.name+" · "+appTitle:r.screen==="subject"?r.subject.name+" · "+appTitle:appTitle;
 }
 // ===== APP 01. INITIAL STATE AND PERSISTENCE — END =====
 

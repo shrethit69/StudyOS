@@ -1,4 +1,4 @@
-# StudyOS 0.6.0 — PDF drawing and rendering optimization
+# StudyOS 0.6.1 — PDF drawing and rendering optimization
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -12,6 +12,9 @@ A free, personal, local-first study workspace for your Windows laptop and Androi
 6. Visit **Storage & sync → Export workspace** to save a recovery copy.
 
 The database stays at the same address and browser profile, so changing the extracted folder does not delete the old data. A different browser, profile, host or port creates a separate local database.
+
+## New in 0.6.1
+- The current build version is displayed beside StudyOS and in the browser tab. Use it to confirm a release has loaded.
 
 ## New in 0.6.0
 - Select a PDF and click **Draw** on the right of the document filters. Pen, eraser, color, thickness, scroll/text selection, undo, redo and clear current page are available only when expanded. Close Draw to return to normal reading.
