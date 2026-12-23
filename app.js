@@ -17,6 +17,7 @@ const all=type=>[...records.values()].filter(r=>r.type===type).sort((a,b)=>(a.cr
 let writeQueue=Promise.resolve();
 let customizeOpen=false;
 let workspace=null;
+let disposeStorage=null;
 let currentChapter=null;
 let navigationVersion=0;
 let busy=false;
@@ -55,6 +56,7 @@ function route() {
   return {screen:"home"};
 }
 function render() {
+  disposeStorage?.();disposeStorage=null;
   const r=route();
   refreshSidebar(r);
   root.classList.toggle("workspace-page",r.screen==="chapter");
@@ -63,7 +65,7 @@ function render() {
     if(!workspace)workspace=new ChapterWorkspace(root,r.subject,r.chapter,{all,get:id=>records.get(id),commit});
   }
   else if(r.screen==="subject")root.innerHTML=renderSubject(r.subject,all("chapter"));
-  else if(r.screen==="storage")renderStorage(root,{flush:()=>writeQueue.catch(()=>{}),replace:async snapshot=>{globalTools.dispose();await writeQueue;await replaceSnapshot(snapshot);location.reload();}});
+  else if(r.screen==="storage")disposeStorage=renderStorage(root,{flush:()=>writeQueue.catch(()=>{}),replace:async snapshot=>{globalTools.dispose();await writeQueue;await replaceSnapshot(snapshot);location.reload();}});
   else if(r.screen==="archive")root.innerHTML=renderArchive(all("subject"),all("chapter"));
   else {root.innerHTML=renderDashboard(state(),customizeOpen);updateClock();}
   document.title=r.screen==="chapter"?r.chapter.name+" · StudyOS":r.screen==="subject"?r.subject.name+" · StudyOS":"StudyOS";

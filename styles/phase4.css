@@ -33,3 +33,10 @@
 .storage-page input[type=text]{width:100%;max-width:100%}
 /* ===== PHASE4 CSS 02. STORAGE & SYNC SCREEN — END ===== */
 @media(max-width:650px){.global-tools-dialog{padding:10px}.global-tools-dialog #tool-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== SYNC 05. DIRECT SYNC CONTROLS — START ===== */
+#peer-panel textarea{resize:vertical;font-family:monospace;font-size:.78rem;overflow-wrap:anywhere}
+#peer-panel select{background:#171d27;color:var(--text);padding:10px;border:1px solid #40506a;border-radius:9px;width:100%;font:inherit}
+#peer-review{border:1px solid #40506a;border-radius:12px;padding:14px}
+#peer-review .storage-actions{margin-top:12px}
+/* ===== SYNC 05. DIRECT SYNC CONTROLS — END ===== */

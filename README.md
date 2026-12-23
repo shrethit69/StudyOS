@@ -1,4 +1,4 @@
-# StudyOS 0.4.0 — Tabs Bar, video workspace and portable storage
+# StudyOS 0.4.1 — Direct device sync
 
 A free, personal, local-first study workspace for your Windows laptop and Android tablet. Core tools and locally stored materials do not require the internet.
 
@@ -20,8 +20,8 @@ The database stays at the same address and browser profile, so changing the extr
 - **Video in the document stack:** click Add video in a chapter, paste a YouTube link or ID and name it. Or select the YouTube tool, pick a chapter context, then Open in chapter workspace. Saved video materials open from the Materials Hub just like PDFs. Press Load video to initiate the online player. Select its header to resize/expand/close; PDF-specific controls are disabled for video. Stop video removes the player. Video links and height are saved, not the streaming video or exact playback position.
 - **Storage & sync:** view local counts, binary material size, browser quota estimate and request persistent storage.
 - **Backup and restore:** a portable .studyos file holds all records and the original PDF/image blobs. Restore validates the file, offers a recovery download, asks for confirmation and replaces the current database transactionally.
-- **Offline PWA:** app shell, local PDF engine, fonts and tools are cached after the first successful online load. Your documents remain in IndexedDB. On compatible browsers you can install StudyOS as an app. YouTube and Google Drive require internet.
-- **Optional Google Drive snapshots:** upload/download/restore versioned private app-data snapshots, with explicit confirmation. No secrets, charging or automatic upload. Existing remote versions are never silently overwritten.
+- **Offline PWA:** app shell, local PDF engine, fonts and tools are cached after the first successful online load. Your documents remain in IndexedDB. On compatible browsers you can install StudyOS as an app. YouTube requires internet.
+- **Direct device sync:** encrypted local-network transfer with a review, merge/replace choice, and recovery backup. No developer account or cloud server required.
 
 ## 3. Tool library
 
@@ -74,23 +74,16 @@ The loopback address `127.0.0.1` only works on the laptop itself. For an Android
 
 No hosting account has been created or connected in this version. The first visit needs internet; offline use works only after the service worker successfully caches its assets. A hosted domain uses a different database from localhost. Export first, then restore on the new origin. A server is not needed for normal offline use after caching. Before upgrading a hosted version, retain a backup; reload after the new service worker activates.
 
-## 7. Optional Google Drive snapshot sync
+## 7. Direct device sync (0.4.1)
 
-**There is no configured Google OAuth client included.** This is optional; ordinary backup transfer works without it.
+1. Connect both devices to the same Wi-Fi and open **Storage & sync** on both.
+2. On device 1, click **Create invitation**, copy the code, and privately transfer the complete text to device 2.
+3. On device 2, paste into the input and click **Accept invitation**. Copy its response back to device 1.
+4. On device 1, paste the response and click **Complete pairing**. Wait for Connected on both.
+5. Click **Send workspace** on the device with your study data. Review the received contents on the other device. Select merge (keep local or incoming conflicting records) or replace, then save the recovery backup and confirm.
+6. The receiving device reloads. To transfer again, pair again.
 
-For someone who already has an authorized Google web OAuth client for a Drive API-enabled project:
-- Use a client whose approved JavaScript origins include the exact StudyOS origin, e.g. `http://127.0.0.1:8765` or the chosen HTTPS origin. Follow Google consent and account eligibility rules. The project must permit the Google Drive application-data scope and your account. Use the same project/client and Google account on both devices.
-- In Storage & sync, enter only the public Web client ID (ends in `.apps.googleusercontent.com`). Never enter a client secret, password or API key.
-- Select Prepare Google sign-in, then Connect Drive. The official Google authorization popup requests only application-data storage access. Tokens remain in memory, not in database backups.
-- On the source device choose Upload snapshot. Each upload creates a separate private appDataFolder file. On the destination, connect and Refresh snapshots, then Restore this snapshot on the correct version.
-- Download or delete older cloud snapshots using explicit controls if needed. Cloud copies count toward your Drive quota. Retain good snapshots. Disconnect ends the local session; manage Google permissions in your account if you want to revoke authorization.
-
-The integration uses the documented Google Identity token flow and Drive API v3 private application storage. A valid OAuth client, approved origin and active authorization are required; the live Google connection has not been configured or verified on your account. This is user-triggered snapshot synchronization, not automatic background merging. Large uploads require a stable connection and enough Drive quota. If you have no eligible client, do not create a paid/billing-enabled account just for StudyOS: use the portable backup workflow instead. No paid service is required by the application itself.
-
-Reference documentation:
-- https://developers.google.com/identity/oauth2/web/guides/use-token-model
-- https://developers.google.com/workspace/drive/api/guides/appdata
-- https://developers.google.com/workspace/drive/api/guides/manage-uploads
+Manual transfer only, up to 256 MB per workspace. Merge keeps device settings and unique records on both devices; it does not propagate deletions and may revive an item deleted on one device. Replace copies the exact snapshot. Both devices must remain open, and network isolation, browser restrictions or different networks may prevent connecting. In that case use the portable backup file, which can be moved through your usual private storage. Do not publish backups or connection codes. No new account or developer API is needed.
 
 ## 8. Find each part of the code
 
@@ -115,7 +108,9 @@ Reference documentation:
 | components/storage-panel.js | Storage dashboard, backup/restore and cloud controls |
 | storage/database.js | IndexedDB records/files and atomic replacement |
 | storage/backup.js | Binary backup serialization, validation and file download |
-| storage/drive-sync.js | Optional scoped Google Drive snapshot operations |
+| storage/peer-sync.js | Encrypted local peer connection and bounded binary transfer |
+| storage/sync-merge.js | Validated record merge and conflict handling |
+| components/peer-panel.js | Pairing, review and sync controls |
 | manifest.webmanifest, service-worker.js, offline-assets.js | Installable offline app shell |
 | styles/main.css, styles/workspace.css, styles/tools.css, styles/phase4.css | Interface styling |
 | start.py, start-studyos.bat | Windows local server |
@@ -127,4 +122,4 @@ Search numbered section markers with Ctrl+F or Ctrl+Shift+F. No Python libraries
 
 ## 9. Verification and remaining work
 
-Run the maths and binary-backup tests with `node tests/math_test.mjs` and `node tests/backup_test.mjs`. Mocked Drive request test: `node tests/drive_test.mjs`. Browser tests: `tests/smoke.py`, `tests/workspace_smoke.py`, `tests/phase4_smoke.py`, `tests/global_tools_smoke.py`. The Phase 4 test uses a mocked YouTube response; actual video playback depends on YouTube. Actual Android testing and live Google authorization require your devices/account. Rich/handwritten inline notes, broader PDF annotation editing, continuous background sync and final polishing remain future work.
+Run the maths and binary-backup tests with `node tests/math_test.mjs` and `node tests/backup_test.mjs`. Direct sync protocol and merge test: `node tests/peer_sync_test.mjs`. Browser tests: `tests/smoke.py`, `tests/workspace_smoke.py`, `tests/phase4_smoke.py`, `tests/global_tools_smoke.py`. The Phase 4 test uses a mocked YouTube response; actual video playback depends on YouTube. Actual laptop-to-tablet network testing requires your two devices. Rich/handwritten inline notes, broader PDF annotation editing, continuous background sync and final polishing remain future work.

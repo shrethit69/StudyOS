@@ -6,7 +6,7 @@
 - Browser-first with installable progressive web app shell implemented in 0.4.0; tablet HTTPS hosting requires configuration.
 - Free operation with no recurring charges or automatic billing; use open-source libraries and free services. Any paid service requires explicit user approval.
 - Core offline functionality, local-first data and optional online enhancements.
-- Synchronize subjects, chapters, materials, notes and progress across devices; keep portable backup and export options. Google Drive with scoped authorization and free quotas is the proposed cloud storage provider; free static hosting is proposed. These are not connected to a real account in 0.4.0; optional manual Drive snapshot integration implemented, with user-owned OAuth configuration required.
+- Synchronize subjects, chapters, materials, notes and progress across devices using direct local-network transfers and portable backups. Static HTTPS hosting serves source assets only; no external sync service is required.
 - No semester hierarchy; completed subjects may be archived and restored. Archived cloud files still count toward their provider's quota.
 
 ## Approved interface
@@ -51,7 +51,7 @@
 4. PWA, offline cache, backup/export/import, synchronization and storage management.
 5. Final polishing, laptop and tablet verification and performance tests.
 
-Local storage and sync are designed together from the start. Phase 2 uses record-based IndexedDB with stable IDs, timestamps, separately stored binary files, and atomic file/metadata writes. The 0.4.0 release includes adjustable document panes, ten retained tools in a global library, online YouTube panes, offline app-shell caching, portable binary backup and atomic restore, and optional manual cloud snapshots. The dictionary is an offline engineering glossary. Live Google authorization and tablet deployment are not yet configured. Automatic background sync/merging, rich notes, inline handwriting, broader annotation tools and final polish remain planned.
+Local storage and sync are designed together from the start. Phase 2 uses record-based IndexedDB with stable IDs, timestamps, separately stored binary files, and atomic file/metadata writes. The 0.4.0 release includes adjustable document panes, ten retained tools in a global library, online YouTube panes, offline app-shell caching, portable binary backup and atomic restore, and direct manual peer transfers as of 0.4.1. The dictionary is an offline engineering glossary. Hosted deployment and real device pairing should be checked on the user’s devices. Automatic background sync/merging, rich notes, inline handwriting, broader annotation tools and final polish remain planned.
 
 ## Coding and change management
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — Direct device sync
+- Added encrypted same-network WebRTC manual transfers using private pairing codes, no external servers.
+- Added incoming review, merge conflict preferences, exact replacement and recovery backup.
+- Replaced the unconfigured OAuth integration with local sync. Portable backup transfer remains available.
+- Updated offline cache inventory and added protocol/merge tests.
+
 ## 0.4.0 — Global tools, stacked video and portable storage
 
 - Moved ten retained tools to the global Tabs Bar library, with personal/chapter context and expand/restore. Removed the four unwanted tool interfaces while preserving historical records.
